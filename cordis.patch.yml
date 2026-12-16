@@ -1,0 +1,19 @@
+# Swarm IT raises the native subagent activation ceiling so XQC can reach its
+# hard 64-worker cap. The plugin scheduler still never exceeds the tier cap,
+# and it also respects any lower native capacity if this row is later lowered.
+- id: subagent
+  name: '@deepseek-ai/dsh-subagent'
+  config:
+    maxDepth: 1
+    maxActiveSubagents: 64
+
+- insert:
+    - id: swarm-it
+      name: '@local/swarm-it'
+      config:
+        autoSuggest: true
+        defaultTier: balance
+        defaultXqcValidator: true
+        defaultSummaryMode: strict
+        provider: spawn
+        debug: false

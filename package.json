@@ -1,0 +1,60 @@
+{
+  "name": "@local/swarm-it",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Swarm IT: native-subagent scheduling, tier confirmation, XQC middle validation, and a side monitor for DeepSeek Harness.",
+  "license": "MIT",
+  "author": "christinezh00",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/christinezh00/swarm-it.git"
+  },
+  "homepage": "https://github.com/christinezh00/swarm-it#readme",
+  "bugs": {
+    "url": "https://github.com/christinezh00/swarm-it/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "subagents",
+    "swarm"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "types.d.ts",
+    "README.md",
+    "LICENSE",
+    "scripts"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

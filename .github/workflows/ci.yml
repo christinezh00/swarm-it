@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Host integration smoke tests
+        run: |
+          for mode in basic retry budget budget-late validator-fail actions circuit half-open emergency prepare; do
+            echo "::group::test-host $mode"
+            node scripts/test-host.mjs . "$mode"
+            echo "::endgroup::"
+          done
+
+      - name: Client, locale, render, and package checks
+        run: |
+          node scripts/check-client.mjs .
+          node scripts/render-client.mjs .
+          node scripts/validate-package.mjs .
+          node scripts/import-check.mjs .

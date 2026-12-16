@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Swarm IT",
+    "description": "Tiered native-subagent scheduling for medium and large tasks, with dynamic concurrency, optional XQC pre-review, weighted split selection, and a side monitor. Automatic detection is on by default, but no subagent starts before the user confirms.",
+    "detail": "docs/DETAIL.md"
+  }
+}
