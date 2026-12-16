@@ -25,6 +25,8 @@ const workersStarted = []
 let evalRuns = 0
 let summaryRuns = 0
 let validationRuns = 0
+let mockActive = 0
+let mockActivePeak = 0
 
 function makeLogger() {
   const write = (level, args) => {
@@ -265,10 +267,12 @@ const ctx = {
     get: (id) => (id === 'main' ? rootAgent : undefined),
   },
   subagents: {
-    capacityOf: () => ({ running: 0, limit: 64 }),
+    capacityOf: () => ({ running: mode === 'stressTest' ? mockActive : 0, limit: 64 }),
     resolveMaxDepth: () => 1,
     getProvider: (name) => (name === 'spawn' ? { name } : undefined),
     startActivation(spec) {
+      mockActive += 1
+      if (mockActive > mockActivePeak) mockActivePeak = mockActive
       workersStarted.push(spec.label)
       const startNumber = workersStarted.length
       const attempt = (workerAttemptsByLabel.get(spec.label) || 0) + 1
@@ -279,6 +283,10 @@ const ctx = {
         resolveResult = resolve
         rejectResult = reject
       })
+      result.then(
+        () => { mockActive = Math.max(0, mockActive - 1) },
+        () => { mockActive = Math.max(0, mockActive - 1) },
+      )
       const activation = {
         childId: spec.childId,
         name: spec.name || `child-${attempt}`,
@@ -378,9 +386,10 @@ assert.ok(sections.some((section) => section.name === 'swarm-it:root-guidance'))
 const promptText = sections.find((section) => section.name === 'swarm-it:root-guidance').text({ session })
 assert.match(promptText, /\[SWARM_CONFIRM\]/)
 
-// 1. Root marker hook. The prepare mode skips it to exercise the manual
-// smart-invocation path from the main conversation.
-if (mode !== 'prepare') {
+// 1. Root marker hook. The prepare and stressTest modes skip it: prepare
+// exercises manual smart invocation, while stressTest starts a synthetic plan
+// through its own action.
+if (mode !== 'prepare' && mode !== 'stressTest') {
   for await (const chunk of streamThroughTap({
     provider: 'fake', model: 'fake-model', purpose: 'root-marker', sessionId: 'main',
   })) {
@@ -391,6 +400,20 @@ if (mode !== 'prepare') {
 // 2. Open SSE and confirm via the real HTTP action route.
 const sseRes = fakeRes()
 await routes.get('/swarm-it/stream').handler(fakeSseReq('main'), sseRes)
+if (mode === 'stressTest') {
+  const started = await invokeAction({ action: 'stressTest', sessionId: 'main' })
+  assert.equal(started.status, 200, JSON.stringify(started.body))
+  assert.equal(started.body.ok, true)
+  assert.equal(started.body.value.taskCount, 72)
+  assert.equal(started.body.value.concurrency, 64)
+  const running = await waitFor(() => {
+    const state = latestState(sseRes)?.state
+    return state && state.tasks.length > 0 ? state : null
+  }, 3000, 'stress test task state')
+  assert.equal(running.tasks.length, 72)
+  assert.equal(running.initialConcurrency, 64)
+  assert.equal(running.stressTest, true)
+} else {
 let initialState
 if (mode === 'prepare') {
   // Manual smart invocation with no explicit draft: use the latest user message.
@@ -437,6 +460,7 @@ const confirm = await invokeAction({
 })
 assert.equal(confirm.status, 200, JSON.stringify(confirm.body))
 assert.equal(confirm.body.ok, true)
+}
 
 if (mode === 'actions') {
   const running = await waitFor(() => {
@@ -545,7 +569,7 @@ if (mode === 'emergency') {
 assert.equal(finalState.status, 'completed', JSON.stringify(finalState.alerts))
 assert.equal(finalState.candidates.length, 3)
 assert.ok(['conservative', 'balanced', 'fine'].includes(finalState.candidates.find((entry) => entry.selected)?.kind))
-assert.ok(finalState.tokens.eval.total > 0)
+assert.ok(mode === 'stressTest' ? finalState.tokens.eval.total === 0 : finalState.tokens.eval.total > 0)
 assert.equal(finalState.activeWorkers, 0)
 
 if (mode === 'budget') {
@@ -584,6 +608,29 @@ if (mode === 'budget') {
   assert.equal(summaryRuns, 1)
   assert.match(finalState.summary, /Final summary/)
   assert.equal(workersStarted.length, 6)
+} else if (mode === 'stressTest') {
+  // Synthetic stress plan: 72 independent micro-tasks, 64 initial concurrency,
+  // real scheduler + native subagent API shape. No evaluation LLM call and no
+  // pre-review calls; 8 tasks stay queued to prove the 64 ceiling.
+  assert.equal(finalState.stressTest, true)
+  assert.equal(finalState.mode, 'xqc')
+  assert.equal(finalState.effectiveCap, 64)
+  assert.equal(finalState.nativeLimit, 64)
+  assert.equal(finalState.initialConcurrency, 64)
+  assert.equal(finalState.targetConcurrency, 64)
+  assert.equal(finalState.peakActive, 64)
+  assert.equal(mockActivePeak, 64)
+  assert.equal(mockActive, 0)
+  assert.equal(finalState.tasks.length, 72)
+  assert.equal(finalState.counts.completed, 72)
+  assert.equal(finalState.counts.failed, 0, JSON.stringify(finalState.tasks.map((task) => [task.title, task.error])))
+  assert.equal(finalState.validatorUsed, false)
+  assert.equal(validationRuns, 0)
+  assert.equal(evalRuns, 0)
+  assert.equal(summaryRuns, 1)
+  assert.match(finalState.summary, /Final summary/)
+  assert.equal(workersStarted.length, 72)
+  assert.ok(finalState.alerts.some((alert) => alert.code === 'stress-test'))
 } else if (mode === 'validator-fail') {
   assert.equal(finalState.validatorBroken, true)
   assert.equal(finalState.counts.completed, 4)
@@ -619,7 +666,14 @@ assert.equal(snapshot.hasState, true)
 assert.equal(snapshot.active, false)
 assert.equal(snapshot.history.length, 1)
 if (mode === 'actions') assert.equal(snapshot.history[0].mode, 'eco')
-else {
+else if (mode === 'stressTest') {
+  assert.equal(snapshot.history[0].mode, 'xqc')
+  assert.equal(snapshot.history[0].validatorEnabled, false)
+  assert.equal(snapshot.history[0].stressTest, true)
+  assert.equal(snapshot.history[0].taskCount, 72)
+  assert.equal(snapshot.history[0].completedCount, 72)
+  assert.equal(snapshot.history[0].peakActive, 64)
+} else {
   assert.equal(snapshot.history[0].mode, 'xqc')
   assert.equal(snapshot.history[0].validatorEnabled, true)
 }
@@ -668,6 +722,8 @@ console.log(JSON.stringify({
   completed: finalState.counts.completed,
   failed: finalState.counts.failed,
   peakActive: finalState.peakActive,
+  initialConcurrency: finalState.initialConcurrency,
+  mockActivePeak: mode === 'stressTest' ? mockActivePeak : undefined,
   evalRuns,
   validationRuns,
   summaryRuns,

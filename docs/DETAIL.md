@@ -26,6 +26,7 @@ Swarm IT 把适合并行的大中型任务交给 DSH **原生子代理**并行�
 3. 插件评估任务并给出 3 套候选拆分；本地评分选出方案。评估失败会直接降级为“原始任务单方案 + 档位生效上限作为初始并发”，不会终止。
 4. 运行时可在对话里问进度；主代理通过只读工具读取结构化状态。需要调整时打开侧边面板。
 5. 结束后在“运行”tab 查看独立最终汇总、任务详情和实际 token；历史记录保留在本会话内，切换对话后清除。
+6. 需要验证真实并发上限时，可在“运行”空态或“偏好”tab 点击 **真实 64 并发压力测试**：跳过评估直接载入 72 个独立微任务、初始并发 64，使用真实原生子代理；默认关闭 XQC 中间校验；启动前会确认 token 消耗。完整步骤、费用和排障见 README §5.5。
 
 ## 档位与原生容量
 
@@ -100,7 +101,7 @@ bundle patch 会尝试将原生 `maxActiveSubagents` 设为 64 并保留 `maxDep
 - **面板**：Swarm IT → 偏好 → 调试日志。开关即时同步到 Host，日志在面板内可查看和复制（并发决策理由、内存/事件循环采样、错误窗口/熔断、评估返回、预审输出、重试细节）。
 - **配置文件**：在 profile patch 的 `swarm-it` 行写 `debug: true`；适合无浏览器连接时也需要日志的场景。
 - **致命错误快照**：默认写入 `%DSH_HOME%\swarm-it-diagnostics\fatal-*.json`。只包含状态摘要、告警、任务元数据、截断任务预览和调试日志的级别/消息，不写入评估/预审原始输出、API Key、认证头或完整 worker 文本。
-- **自测**：包内 `scripts/test-host.mjs` 可在 mock 的 DSH 服务上验证基础运行、重试、预算（含预算触发后禁止新预审）、预审异常、方案/任务/档位操作、熔断（含半开时仍有队列）、紧急停止与主对话 `prepare` 唤起；`scripts/check-client.mjs`、`scripts/render-client.mjs`、`scripts/validate-package.mjs` 检查客户端注册/locale 键、组件单遍渲染与包完整性。
+- **自测**：包内 `scripts/test-host.mjs` 可在 mock 的 DSH 服务上验证基础运行、重试、预算（含预算触发后禁止新预审）、预审异常、方案/任务/档位操作、熔断（含半开时仍有队列）、紧急停止、主对话 `prepare` 唤起与 `stressTest`（72 任务初始 64 并发、峰值 64）；`scripts/check-client.mjs`、`scripts/render-client.mjs`、`scripts/validate-package.mjs` 检查客户端注册/locale 键、组件单遍渲染与包完整性。
 
 ## 故障排查
 

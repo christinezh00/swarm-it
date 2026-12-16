@@ -14,7 +14,7 @@ const root = path.resolve(process.argv[2] || '.')
 const sourceFile = path.join(root, 'client.js')
 let code = fs.readFileSync(sourceFile, 'utf8')
 const exposeNames = [
-  'ConfirmModal', 'StatusCard', 'MetricsCard', 'AlertList', 'SummaryCard',
+  'ConfirmModal', 'StressTestCard', 'StatusCard', 'MetricsCard', 'AlertList', 'SummaryCard',
   'VirtualTaskList', 'TaskRow', 'TaskDetail', 'ValidationView', 'PlanTab', 'PlanEditor',
   'HistoryTab', 'PrefsTab', 'Drawer', 'RunTab', 'Overlay', 'SwarmButton',
 ]
@@ -347,6 +347,7 @@ const checks = [
     useInput: (selector) => selector({ draft: '请并行分析这些方案并生成对比报告。' }),
     inputActions: { setDraft() {}, persistDraft() {} },
   }],
+  ['StressTestCard', { t, nativeLimit: 64, disabled: false }],
   ['StatusCard', { t, snapshot, run }],
   ['MetricsCard', { t, run }],
   ['AlertList', { t, alerts: run.alerts }],

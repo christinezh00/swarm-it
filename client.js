@@ -615,6 +615,14 @@ window.__ModuleLoader__.load({
       'errors.streamUnavailable': '无法打开状态流（EventSource 不可用）。',
       'alerts.label': '告警列表',
       'task.retryFetch': '重试获取完整结果',
+      'stress.title': '真实 64 并发压力测试',
+      'stress.desc': '跳过拆分评估，直接载入 72 个独立微任务，以 64 初始并发运行真实原生子代理；其余 8 个任务排队，用来验证 64 并发上限。',
+      'stress.cost': '会真实调用模型：将启动 72 个原生子代理，每个都会产生模型 token 消耗，另加 1 次最终汇总。XQC 中间校验默认关闭，启动后可在状态卡手动开启。',
+      'stress.nativeLow': '当前 DSH 原生子代理并行上限是 {limit}；需要至少 64 才能运行此测试。请到 Plugins → Subagent 调整 "Subagent parallelism limit"。',
+      'stress.busy': '当前有运行中或待确认的 Swarm；请结束后再启动压测。',
+      'stress.start': '启动真实 64 并发压测（72 任务）',
+      'stress.confirm': '确认启动真实 64 并发压力测试？\n\n将启动 72 个真实原生子代理（初始 64 并发、8 个排队），每个都会调用真实模型并消耗 token；另加一次最终汇总。XQC 中间校验默认关闭。\n\n这要求 DSH 原生子代理并行上限至少为 64。',
+      'stress.badge': '真实压测',
     })
     Object.assign(en, {
       'launcher.empty': 'Enter a task first.',
@@ -664,6 +672,14 @@ window.__ModuleLoader__.load({
       'errors.streamUnavailable': 'Cannot open the state stream (EventSource unavailable).',
       'alerts.label': 'Alerts',
       'task.retryFetch': 'Retry loading result',
+      'stress.title': 'Live 64-worker stress test',
+      'stress.desc': 'Skips split evaluation and loads 72 independent micro-tasks with an initial target of 64 real native workers; 8 tasks stay queued to exercise the 64-worker ceiling.',
+      'stress.cost': 'Real model calls: starts 72 native workers, each consuming model tokens, plus one final summary. XQC pre-review is off by default and can be enabled after start from the status card.',
+      'stress.nativeLow': 'The DSH native subagent parallelism limit is {limit}; at least 64 is required for this test. Raise "Subagent parallelism limit" under Plugins → Subagent.',
+      'stress.busy': 'A Swarm is running or awaiting confirmation; start the stress test after it ends.',
+      'stress.start': 'Start live 64-worker test (72 tasks)',
+      'stress.confirm': 'Start the live 64-worker stress test?\n\nThis starts 72 real native subagents (initial target 64, 8 queued). Each makes real model calls and consumes tokens, plus one final summary. XQC pre-review is off by default.\n\nThe DSH native subagent parallelism limit must be at least 64.',
+      'stress.badge': 'Live stress test',
     })
     const TIER_NAME_KEYS = { eco: 'tier.eco.name', balance: 'tier.balance.name', turbo: 'tier.turbo.name', xqc: 'tier.xqc.name' }
     const TIER_DESC_KEYS = { eco: 'tier.eco.desc', balance: 'tier.balance.desc', turbo: 'tier.turbo.desc', xqc: 'tier.xqc.desc' }
@@ -1193,6 +1209,21 @@ window.__ModuleLoader__.load({
           if (pending && state.snapshot && state.activeSessionId) {
             set({
               snapshot: { ...state.snapshot, pending },
+            })
+          }
+          return result
+        },
+        async startStressTest() {
+          const result = await runAction('stressTest', {})
+          if (result) {
+            set({
+              tab: 'run',
+              drawerOpen: true,
+              selectedTaskId: null,
+              detail: null,
+              detailLoading: false,
+              detailError: null,
+              streams: {},
             })
           }
           return result
@@ -1867,6 +1898,39 @@ window.__ModuleLoader__.load({
       return ''
     }
 
+    function StressTestCard({ t, nativeLimit, disabled = false }) {
+      const [busy, setBusy] = useState(false)
+      const limitKnown = Number.isFinite(nativeLimit)
+      const limitLow = limitKnown && nativeLimit < 64
+      const blocked = disabled || limitLow || busy
+      const start = async () => {
+        if (blocked) return
+        if (!window.confirm(t('stress.confirm'))) return
+        setBusy(true)
+        try {
+          await store.startStressTest()
+        } finally {
+          setBusy(false)
+        }
+      }
+      return h('section', { className: 'swrm-card swrm-stress-card' },
+        h('div', { className: 'swrm-card-head' },
+          h('div', { className: 'swrm-card-title' }, t('stress.title'))),
+        h('p', { className: 'swrm-note' }, t('stress.desc')),
+        h('p', { className: 'swrm-fineprint' }, t('stress.cost')),
+        limitLow
+          ? h('div', { className: 'swrm-alert is-warning' }, t('stress.nativeLow', { limit: nativeLimit }))
+          : null,
+        disabled ? h('p', { className: 'swrm-fineprint' }, t('stress.busy')) : null,
+        h('div', { className: 'swrm-guide-foot' },
+          h('button', {
+            type: 'button',
+            className: 'swrm-btn swrm-btn-small swrm-btn-secondary',
+            disabled: blocked,
+            onClick: () => { void start() },
+          }, busy ? t('busy') : t('stress.start'))))
+    }
+
     function RunTab({ t, snapshot, ui }) {
       const run = snapshot.state
       const tasks = run ? run.tasks || [] : []
@@ -1898,7 +1962,12 @@ window.__ModuleLoader__.load({
                 type: 'button',
                 className: 'swrm-btn swrm-btn-small swrm-btn-secondary',
                 onClick: () => store.setTab('prefs'),
-              }, t('guide.openPrefs')))))
+              }, t('guide.openPrefs')))),
+          h(StressTestCard, {
+            t,
+            nativeLimit: snapshot.nativeSubagentLimit,
+            disabled: Boolean(snapshot.pending || snapshot.active),
+          }))
       }
 
       return h('div', { className: 'swrm-stack' },
@@ -1993,6 +2062,7 @@ window.__ModuleLoader__.load({
               t(STATUS_KEYS[run.status] || run.status)),
             h('span', { className: 'swrm-mode-chip' }, t('run.modeLine', { mode: tierName(t, run.mode), cap: run.cap })),
             h('span', { className: 'swrm-mode-chip' }, t(`summary.${run.summaryMode}`)),
+            run.stressTest ? h('span', { className: 'swrm-mode-chip swrm-stress-chip' }, t('stress.badge')) : null,
             run.budgetHalted ? h('span', { className: 'swrm-status-pill is-failed' }, t('run.budgetHalted')) : null),
           snapshot.active
             ? h('button', {
@@ -2048,6 +2118,9 @@ window.__ModuleLoader__.load({
           h('span', { className: 'swrm-kv-label' }, t('run.concurrency')),
           h('span', { className: 'swrm-kv-value' },
             t('run.concurrency', { active: run.activeWorkers, target: run.targetConcurrency, cap: run.effectiveCap }))),
+        h('div', { className: 'swrm-kv' },
+          h('span', { className: 'swrm-kv-label' }, t('history.peak')),
+          h('span', { className: 'swrm-kv-value' }, fmtInt(run.peakActive))),
         h('div', { className: 'swrm-count-grid' },
           [
             [t('count.completed'), run.counts.completed, 'completed'],
@@ -2865,6 +2938,11 @@ window.__ModuleLoader__.load({
               h('strong', { className: 'swrm-native-limit' },
                 Number.isFinite(nativeLimit) ? t('prefs.nativeLimitValue', { limit: nativeLimit }) : t('prefs.nativeNone'))))),
         h('p', { className: 'swrm-fineprint' }, t('prefs.localOnly')),
+        h(StressTestCard, {
+          t,
+          nativeLimit: nativeLimit,
+          disabled: Boolean(current && (current.active || current.pending)),
+        }),
         prefs.debug
           ? h('section', { className: 'swrm-card' },
             h('div', { className: 'swrm-card-head' },
@@ -3276,6 +3354,8 @@ window.__ModuleLoader__.load({
       .swrm-task-row:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: -2px; }
       .swrm-alert-inline { justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
       .swrm-history-summary { display: flex; flex-direction: column; gap: 2px; }
+      .swrm-stress-card { border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 35%, var(--dsw-alias-border-l1)); }
+      .swrm-stress-chip { color: var(--dsw-alias-state-warn-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, transparent); }
       @media (max-width: 560px) {
         .swrm-tier-grid { grid-template-columns: 1fr; }
         .swrm-advanced-grid { grid-template-columns: 1fr; }

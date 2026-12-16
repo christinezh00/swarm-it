@@ -237,6 +237,7 @@ export interface RunSnapshot {
   finishedAt: number | null
   evaluating: boolean
   degradedEvaluation: boolean
+  stressTest?: boolean
   evalError: string | null
   planEstimate: number
   recommendedConcurrency: number
@@ -323,6 +324,7 @@ export interface HistoryRecord {
   completedCount: number
   budgetHalted: boolean
   degradedEvaluation: boolean
+  stressTest?: boolean
   startedAt: number | null
   finishedAt: number | null
   summaryPreview: string
@@ -383,6 +385,7 @@ export type SwarmAction =
   }
   | { action: 'cancelPending'; sessionId: string; pendingId: string }
   | { action: 'prepare'; sessionId: string; taskText?: string }
+  | { action: 'stressTest'; sessionId: string }
   | {
     action: 'start'
     sessionId: string
