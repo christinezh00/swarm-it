@@ -687,6 +687,10 @@ if (mode !== 'budget') {
   assert.ok(progress.tokens.worker > 0)
   assert.ok(progress.completedTasks.length >= 1)
 }
+if (mode === 'stressTest') {
+  assert.equal(progress.peakActive, 64)
+  assert.equal(progress.stressTest, true)
+}
 assert.ok(progress.summary && progress.summary.length > 0)
 if (progress.completedTasks.length > 0) {
   const firstTaskId = progress.completedTasks[0].id

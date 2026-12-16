@@ -426,10 +426,12 @@ export interface ProgressToolValue {
   mode: TierId | ''
   swarmId: string
   activeWorkers: number
+  peakActive: number
   targetConcurrency: number
   maxConcurrency: number
   validatorEnabled: boolean
   validatorBroken: boolean
+  stressTest: boolean
   counts: {
     queued: number
     running: number
