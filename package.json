@@ -37,10 +37,16 @@
     "icon.svg",
     "types.d.ts",
     "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "SECURITY.md",
     "LICENSE",
     "scripts"
   ],
   "engines": {
+    "node": ">=22",
     "dsh": "^0.3.0-rc.2"
   },
   "dsh": {

@@ -8,6 +8,7 @@ const en = JSON.parse(fs.readFileSync(path.join(root, 'locale', 'en.json'), 'utf
 const iconBytes = fs.statSync(path.join(root, 'icon.svg')).size
 const required = [
   'index.js', 'client.js', 'cordis.patch.yml', 'types.d.ts', 'README.md',
+  'README.en.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md',
   'docs/DETAIL.md', 'icon.svg', 'locale/zh.json', 'locale/en.json',
   'lib/run.js', 'lib/manager.js', 'lib/http.js', 'lib/agent-surface.js',
   'lib/allocation.js', 'scripts/test-allocation.mjs',

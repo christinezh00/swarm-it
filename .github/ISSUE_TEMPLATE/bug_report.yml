@@ -1,0 +1,77 @@
+name: Bug report / 问题反馈
+description: Something is broken or behaves unexpectedly in Swarm IT.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索已有 Issue，并移除日志里的 API Key、Cookie、任务原文和会话 ID。
+        安全问题请**不要**在这里公开，改用 [Security Advisory](https://github.com/christinezh00/swarm-it/security/advisories/new)。
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Swarm IT version
+      description: package.json version or the commit you installed.
+      placeholder: "1.4.0 / commit 513944f"
+    validations:
+      required: true
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DeepSeek Harness version + profile
+      placeholder: "0.3.0-rc.3, desktop profile"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Host scheduling / retries / budget / circuit breaker
+        - Native subagent / Team / workflow integration
+        - Runtime UI (Mission Control, activity, artifacts, Output tab)
+        - Main-chat live dock
+        - Plan tab / candidate editing / scoring
+        - XQC middle validation
+        - Installation / reload / client slot
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what actually happened?
+      placeholder: "Steps, expected result, actual result..."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Minimal steps, tier, approximate task/task size, relevant config. Do not paste private task text or secrets.
+      placeholder: |
+        1. Select Balance / XQC
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs / screenshots / status output
+      description: Redact tokens, cookies, task content and session IDs before posting.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I removed API keys, cookies, private task content and personal data from this report.
+          required: true
+        - label: This is not a security vulnerability (those go through private Security Advisories).
+          required: true

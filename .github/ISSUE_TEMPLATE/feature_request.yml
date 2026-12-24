@@ -1,0 +1,54 @@
+name: Feature request / 功能建议
+description: Suggest an improvement for Swarm IT.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先说明要解决的真实场景，而不是只给实现方案。运行时 UI / 原生协作相关的建议，欢迎附上草图或参照的交互逻辑（不要粘贴他人的品牌素材或机密内容）。
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What user need is not met today?
+      placeholder: "When I run X, I want Y because Z..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior or interaction you would like. UI changes can include a mockup or reference.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      placeholder: "Existing workarounds, native DSH features, or simpler options..."
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Runtime UI / Mission Control
+        - Main-chat live dock
+        - Plan / scoring / allocation
+        - Native subagent / Team / workflow integration
+        - Reliability / observability / security
+        - Documentation / developer experience
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I am willing to help test or contribute a pull request (optional).
+          required: false

@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/christinezh00/swarm-it/actions/workflows/ci.yml/badge.svg)](https://github.com/christinezh00/swarm-it/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![GitHub release](https://img.shields.io/github/v/release/christinezh00/swarm-it)](https://github.com/christinezh00/swarm-it/releases)
+
+简体中文 | [English](README.en.md)
 
 Swarm IT 是 DeepSeek Harness（DSH）的一个本地 Cordis 插件，也是一套 **原生子代理调度层**：它不替换 DSH 的 Agent、LLM、工具、权限或沙箱，只负责为适合并行的大中型任务选择拆分方案、按档位调度原生 subagent worker、展示过程、做可选预审，并把最终汇总放进独立面板区域。
 
@@ -644,6 +647,7 @@ swarm-it/
 - 新增 `scripts/test-allocation.mjs` 通过：档位目标 4/8/12/32、起始下限 4/8/12/16、XQC 首轮上限 32、宽方案初始按 DAG 宽度、爬坡与恢复系数、并行分归一、风险否决、评估/重试默认值。CI 已加入该测试。
 - 客户端模块注册、locale 键覆盖（425 键，无缺失 literal key）、`render-client.mjs` 33 项单遍渲染、`validate-package.mjs` 与 `import-check.mjs` 全部通过；注册记录覆盖 `conversation.input.left`、`conversation.input.dock`、`shell.overlay` 三个槽位（每个槽位 inject + register 两条）。新增渲染检查覆盖 Mission Hero、需要关注、交付物、Agent 卡片、活动流、筛选任务板、健康折叠、Output tab 的空/运行/完成态、主对话运行条的活动/完成态。
 - 视觉检查：用同一份真实 `client.js` 组件与 CSS 生成静态 fixture 预览，经 Edge headless 截图检查了暗色下 560px 抽屉、运行态/完成态输出页与主对话输入框上方运行条的实际布局（截图在本地 `.tmp`，不随包发布）；这不是 DSH 真实页面截图，不能替代真机浏览器交互回放。
+- 开源资料：仓库为公开仓库并采用 MIT License；本次补充 `CONTRIBUTING.md`、`SECURITY.md`、`CODE_OF_CONDUCT.md`、Issue/PR 模板、`CHANGELOG.md` 与英文概览 `README.en.md`，并创建 `v1.4.0` tag 与 GitHub Release。
 - 三路只读审计（DSH 原生集成 / 分配策略 / 测试与冗余）已按证据修复：`evalMaxTokens=6000` 不足导致 XQC 112 子任务 JSON 截断降级、单次 429 触发 caution 后 60s 不增长、XQC 首轮直接 64 并发、依赖下标静默丢弃、worker 会话映射泄漏、compaction 用量串入 worker、失败请求遗留空 session、进度缓存前缀误伤、并发标签渲染占位符、HTTP 1.5MB 中文任务被 413 拒绝等。`worker` 现在显式 `maxDepth: 1`，提示词禁止 `send_message`/`team_task_*`/`workflow`/再委派。
 - 尚未进行：真实 64 并发压测（会消耗真实 token）、真实 LLM/原生子代理的完整端到端任务、DSH 真机页面内的视觉与点击回放（含 `conversation.input.dock` 与其他 dock 项的实际间距、亮色主题、窄屏）。首次真实使用时请刷新页面并留意 DSH 日志、面板告警与总 token 消耗。
 
@@ -663,4 +667,12 @@ Swarm IT 是独立社区插件，与 DeepSeek、DeepSeek Harness 官方没有隶
 
 ## 14. 参与贡献
 
-欢迎提交 Issue 和 Pull Request。提交前请运行上面的自测和 CI；报告问题时请附上 DSH 版本、安装方式、复现步骤以及相关日志（不要包含任务敏感内容或任何凭据）。
+Swarm IT 以 [MIT License](LICENSE) 开源，欢迎提交 Issue 和 Pull Request。
+
+- 开发、测试与提交约定：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 安全漏洞私下报告：[SECURITY.md](SECURITY.md) / [GitHub Security Advisories](https://github.com/christinezh00/swarm-it/security/advisories/new)
+- 社区行为准则：[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- 版本变更记录：[CHANGELOG.md](CHANGELOG.md)
+- English overview：[README.en.md](README.en.md)
+
+提交前请运行上面的自测和 CI；报告问题时请附上 DSH 版本、安装方式、复现步骤以及相关日志（不要包含任务敏感内容或任何凭据）。功能建议或运行时 UI 反馈可以直接开 Issue；安全漏洞请不要公开提 Issue。
