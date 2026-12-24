@@ -50,7 +50,7 @@ window.__ModuleLoader__.load({
       'trigger.busy': 'Swarm IT 运行中',
       'trigger.pending': '待确认',
       'tier.eco.name': 'Eco',
-      'tier.eco.desc': '上限 8 · 保守并发 · 控制并发压力',
+      'tier.eco.desc': '上限 8 · 轻量档 · 控制并发与成本',
       'tier.balance.name': 'Balance',
       'tier.balance.desc': '上限 16 · 均衡速度与并发压力',
       'tier.turbo.name': 'Turbo',
@@ -75,6 +75,8 @@ window.__ModuleLoader__.load({
       'modal.validatorOff': '已关闭',
       'drawer.title': 'Swarm IT',
       'drawer.subtitle': '子代理调度、监控与人工兜底',
+      'drawer.collapse': '收起',
+      'drawer.switchWarning': '切换或新建对话不会终止当前 Swarm：它会在本对话后台继续运行，历史也会保留；切回本对话即可查看实时进度和结果。',
       'drawer.connection.reconnecting': '状态流重连中…',
       'drawer.connection.offline': '状态流已断开',
       'drawer.launchTitle': '手动启动 Swarm IT',
@@ -110,10 +112,11 @@ window.__ModuleLoader__.load({
       'count.running': '运行中',
       'count.validating': '预审中',
       'run.evaluatingTitle': '正在评估任务并生成候选拆分…',
-      'run.evaluatingHint': '评估完成后会自动选出加权得分最高的方案。若评估失败，将按原始任务继续运行，初始并发取当前档位上限。',
+      'run.evaluatingHint': '评估完成后会自动选出加权得分最高的方案。若评估失败，将按单个原始任务继续运行，初始并发受实际任务数约束。',
       'run.summarizingTitle': '正在生成最终汇总…',
       'run.summarizingHint': 'worker 结果已完成；最终汇总会独立显示，不与中间碎片混合。',
       'run.modeLine': '{mode} · 档位上限 {cap}',
+      'run.concurrencyLabel': '并发',
       'run.concurrency': '当前活跃并发 {active} / 目标 {target} / 实际上限 {cap}',
       'run.active': '当前活跃并发',
       'run.target': '目标并发',
@@ -253,7 +256,7 @@ window.__ModuleLoader__.load({
       'plan.unavailableRunning': '当前状态不能修改方案或子任务。',
       'plan.usingFallback': '当前为评估降级方案',
       'history.title': '历史 Swarm 记录',
-      'history.empty': '本对话还没有已完成的 Swarm 记录。切换对话后历史会自动清除。',
+      'history.empty': '本对话还没有已完成的 Swarm 记录。切换对话不会清除历史。',
       'history.mode': '档位',
       'history.peak': '最高瞬时并发',
       'history.total': '总 token',
@@ -295,6 +298,109 @@ window.__ModuleLoader__.load({
       'errors.unknown': '未知错误',
       'errors.noSession': '当前没有可操作的会话。',
       'busy': '处理中…',
+      'tab.output': '输出',
+      'phase.planning': '正在规划',
+      'phase.running': '执行中',
+      'phase.verifying': '校验中',
+      'phase.queued': '排队中',
+      'phase.finishing': '收尾中',
+      'phase.summarizing': '汇总中',
+      'phase.completed': '已完成',
+      'phase.failed': '失败',
+      'phase.cancelled': '已取消',
+      'mission.kicker': '运行指挥中心',
+      'mission.active': '活跃 / 目标',
+      'mission.completed': '已完成',
+      'mission.tokens': 'Tokens',
+      'mission.elapsed': '已运行',
+      'mission.currentPlan': '当前方案',
+      'mission.validatorOn': '预审开',
+      'mission.validatorOff': '预审关',
+      'mission.planningHint': '正在拆解任务并生成候选方案；完成后会自动启动首批 agent。',
+      'mission.runningHint': 'Agent 正在并行处理子任务；点击下方卡片查看实时输出。',
+      'mission.verifyingHint': 'Worker 已产出结果，XQC 正在做中间预审标注。',
+      'mission.queuedHint': '当前没有活跃 worker，剩余任务在等待队列、依赖或重试冷却。',
+      'mission.finishingHint': '所有 agent 已结束，正在收尾本次运行。',
+      'mission.summarizingHint': '所有 agent 已结算，正在生成最终交付总结。',
+      'mission.completedHint': '运行完成。打开“输出”查看交付总结与各 agent 结果。',
+      'mission.failedHint': '运行失败或被中止；请查看“需要关注”和“输出”。',
+      'mission.cancelledHint': '运行已停止，未生成最终汇总。',
+      'attention.title': '需要关注',
+      'attention.alert': '运行告警',
+      'attention.taskFailed': '任务失败',
+      'attention.open': '查看',
+      'attention.more': '还有 {n} 项',
+      'artifacts.title': '交付物',
+      'artifacts.plan': '实施方案',
+      'artifacts.planMeta': '{n} 个子任务',
+      'artifacts.planPending': '评估完成后生成',
+      'artifacts.summary': '交付总结',
+      'artifacts.summaryMeta': '{completed} / {total} 已完成',
+      'artifacts.summaryPending': '运行结束后生成',
+      'artifacts.summaryReady': '摘要已生成',
+      'live.title': '正在运行',
+      'live.showAll': '查看全部 {n} 个活跃 agent',
+      'live.empty': '当前没有运行中的 agent',
+      'live.planning': '尚未启动 agent，正在规划任务…',
+      'live.summarizing': 'Agent 已全部完成，正在汇总…',
+      'live.ended': '本次运行已结束',
+      'live.noStream': '此档位不显示实时流，点击查看详情。',
+      'live.waiting': '等待模型开始输出…',
+      'live.preReview': '预审中，结果即将完成…',
+      'live.retrying': '等待重试 {time}',
+      'live.attempt': '第 {n} 次尝试',
+      'live.for': '已运行 {time}',
+      'live.selected': '当前聚焦',
+      'activity.title': '活动流',
+      'activity.latest': '最新在上',
+      'activity.empty': '还没有可展示的活动。',
+      'activity.more': '显示全部 {n} 条',
+      'activity.less': '收起活动流',
+      'event.runStarted': '开始运行',
+      'event.planSelected': '方案已选定',
+      'event.evalDegraded': '评估降级',
+      'event.agentStarted': 'Agent 开始执行',
+      'event.agentCompleted': 'Agent 完成',
+      'event.agentFailed': 'Agent 失败',
+      'event.validationDone': '中间预审完成',
+      'event.summaryReady': '交付总结已生成',
+      'event.summaryFallback': '交付总结回退为本地生成',
+      'event.runFinished': '运行结束',
+      'event.alert': '运行告警',
+      'event.attempts': '{n} 次尝试',
+      'board.title': 'Agent 任务',
+      'board.filter.all': '全部',
+      'board.filter.active': '进行中',
+      'board.filter.waiting': '等待',
+      'board.filter.done': '已完成',
+      'board.filter.issues': '异常',
+      'board.empty': '该筛选下没有任务',
+      'controls.title': '运行控制',
+      'controls.hint': '切换档位、预审、预算与汇总口径；修改会立即作用于当前运行。',
+      'health.title': '系统健康',
+      'health.summary': '内存 {heap}% · 事件循环 {loop}ms · 错误率 {rate}%',
+      'output.kicker': '交付输出',
+      'output.title': '输出',
+      'output.empty': '当前对话还没有运行记录。',
+      'output.waiting': '交付总结尚未生成',
+      'output.waitingHint': '运行仍在进行；下面先展示已完成的 agent 结果，结束后会自动生成最终总结。',
+      'output.summarizingHint': 'Agent 结果已齐全，正在生成最终交付总结。',
+      'output.completedNoSummary': '本次运行已结束，但没有可展示的最终总结。',
+      'output.reports': 'Agent 结果',
+      'output.reportsMeta': '{n} 份已完成结果',
+      'output.reportsHint': '选择任一结果查看完整输出；预审标注只作提示，不改写原文。',
+      'output.noReports': '还没有已完成的 agent 结果。',
+      'output.backToRun': '查看运行',
+      'output.plan': '查看方案',
+      'dock.running': '{n} 运行中',
+      'dock.reviewing': '{n} 预审中',
+      'dock.queued': '{n} 排队',
+      'dock.sleeping': '{n} 等待重试',
+      'dock.done': '{done}/{total} 完成',
+      'dock.attention': '{n} 项需关注',
+      'dock.open': '打开指挥中心',
+      'dock.output': '查看输出',
+      'dock.dismiss': '关闭提示',
     }
 
     const en = {
@@ -321,7 +427,7 @@ window.__ModuleLoader__.load({
       'trigger.busy': 'Swarm IT is running',
       'trigger.pending': 'Needs confirmation',
       'tier.eco.name': 'Eco',
-      'tier.eco.desc': 'Cap 8 · conservative concurrency · controls pressure',
+      'tier.eco.desc': 'Cap 8 · lightweight · controls concurrency and cost',
       'tier.balance.name': 'Balance',
       'tier.balance.desc': 'Cap 16 · balances speed and concurrency pressure',
       'tier.turbo.name': 'Turbo',
@@ -381,10 +487,11 @@ window.__ModuleLoader__.load({
       'count.running': 'Running',
       'count.validating': 'Validating',
       'run.evaluatingTitle': 'Evaluating the task and generating split candidates…',
-      'run.evaluatingHint': 'The highest weighted score wins automatically. If evaluation fails, the original task continues with the tier ceiling as its initial concurrency.',
+      'run.evaluatingHint': 'The highest weighted score wins automatically. If evaluation fails, the task runs as one original-task subtask, with initial concurrency bounded by the actual task count.',
       'run.summarizingTitle': 'Generating the final aggregation…',
       'run.summarizingHint': 'Worker results are settled; the final aggregation appears in its own area, separate from live fragments.',
       'run.modeLine': '{mode} · tier cap {cap}',
+      'run.concurrencyLabel': 'Concurrency',
       'run.concurrency': 'Active {active} / target {target} / effective cap {cap}',
       'run.active': 'Active workers',
       'run.target': 'Target concurrency',
@@ -524,7 +631,7 @@ window.__ModuleLoader__.load({
       'plan.unavailableRunning': 'The plan and its sub-tasks cannot be changed in the current state.',
       'plan.usingFallback': 'Current plan is the evaluation fallback',
       'history.title': 'Swarm history',
-      'history.empty': 'No completed Swarm record in this conversation yet. History is cleared automatically when you switch conversations.',
+      'history.empty': 'No completed Swarm record in this conversation yet. Switching conversations does not clear history.',
       'history.mode': 'Tier',
       'history.peak': 'Peak instantaneous concurrency',
       'history.total': 'Total tokens',
@@ -599,7 +706,7 @@ window.__ModuleLoader__.load({
       'terminal.nextHint': '本次 Swarm 已结束。收起面板后，在主输入框输入新任务并发送，或点击 Swarm IT 直接唤起下一次。',
       'terminal.nextTip': '上一条记录已保存在本对话历史中。',
       'tier.validatorNote': '中间校验 Agent：{state}（此处或面板可调）',
-      'drawer.switchWarning': '切换或新建对话会立即终止当前 Swarm、取消排队与预审并清空本会话历史。',
+      'drawer.switchWarning': '切换或新建对话不会终止当前 Swarm：它会在本对话后台继续运行，历史也会保留；切回本对话即可查看实时进度和结果。',
       'run.changeTier': '切换档位',
       'run.changeTierConfirm': '切换档位会按新上限立即调度；下调上限会取消超出的运行中 worker 并重新排队。继续？',
       'run.tierDisabledHint': '仅运行中且预算闸未触发时可切换档位',
@@ -610,7 +717,7 @@ window.__ModuleLoader__.load({
       'run.budgetRerunHint': '预算闸已触发；提高预算或清空后，重跑失败任务时会解除闸门。',
       'metrics.waiting': '等待首次指标采样…',
       'plan.noPlanEnded': '本次 Swarm 在评估完成前已结束，没有候选拆分方案。',
-      'history.empty': '本对话还没有 Swarm 记录。',
+      'history.empty': '本对话还没有 Swarm 记录。切换对话不会清除历史。',
       'history.summaryPreview': '上次汇总摘要',
       'errors.streamUnavailable': '无法打开状态流（EventSource 不可用）。',
       'alerts.label': '告警列表',
@@ -656,7 +763,7 @@ window.__ModuleLoader__.load({
       'terminal.nextHint': 'This Swarm has ended. Collapse the panel, then send a new task from the main composer or click Swarm IT to invoke the next one.',
       'terminal.nextTip': 'The previous record is kept in this conversation history.',
       'tier.validatorNote': 'Middle validation Agent: {state} (adjust here or in the panel)',
-      'drawer.switchWarning': 'Switching or creating a conversation immediately stops the current Swarm, cancels queued work/pre-reviews, and clears this conversation history.',
+      'drawer.switchWarning': 'Switching or creating a conversation does not stop the current Swarm: it keeps running in the background for this conversation and its history stays here. Come back to this conversation to watch progress and results.',
       'run.changeTier': 'Change tier',
       'run.changeTierConfirm': 'Changing tiers schedules against the new ceiling immediately; lowering it cancels excess running workers and requeues them. Continue?',
       'run.tierDisabledHint': 'Tier switching is available only while running and without the budget gate active',
@@ -667,7 +774,7 @@ window.__ModuleLoader__.load({
       'run.budgetRerunHint': 'The budget gate is active; raise or clear the budget and rerun a failed task to release the gate.',
       'metrics.waiting': 'Waiting for the first metrics sample…',
       'plan.noPlanEnded': 'This Swarm ended before evaluation produced candidate plans.',
-      'history.empty': 'No Swarm runs in this conversation yet.',
+      'history.empty': 'No Swarm runs in this conversation yet. Switching conversations does not clear history.',
       'history.summaryPreview': 'Last summary preview',
       'errors.streamUnavailable': 'Cannot open the state stream (EventSource unavailable).',
       'alerts.label': 'Alerts',
@@ -680,6 +787,109 @@ window.__ModuleLoader__.load({
       'stress.start': 'Start live 64-worker test (72 tasks)',
       'stress.confirm': 'Start the live 64-worker stress test?\n\nThis starts 72 real native subagents (initial target 64, 8 queued). Each makes real model calls and consumes tokens, plus one final summary. XQC pre-review is off by default.\n\nThe DSH native subagent parallelism limit must be at least 64.',
       'stress.badge': 'Live stress test',
+      'tab.output': 'Output',
+      'phase.planning': 'Planning',
+      'phase.running': 'Running',
+      'phase.verifying': 'Verifying',
+      'phase.queued': 'Queued',
+      'phase.finishing': 'Finishing',
+      'phase.summarizing': 'Summarizing',
+      'phase.completed': 'Completed',
+      'phase.failed': 'Failed',
+      'phase.cancelled': 'Cancelled',
+      'mission.kicker': 'RUN COMMAND CENTER',
+      'mission.active': 'Active / target',
+      'mission.completed': 'Completed',
+      'mission.tokens': 'Tokens',
+      'mission.elapsed': 'Elapsed',
+      'mission.currentPlan': 'Current plan',
+      'mission.validatorOn': 'Pre-review on',
+      'mission.validatorOff': 'Pre-review off',
+      'mission.planningHint': 'Splitting the task and generating candidate plans; the first agents start automatically when planning finishes.',
+      'mission.runningHint': 'Agents are working in parallel. Select a card below to follow its live output.',
+      'mission.verifyingHint': 'Workers have produced results; XQC is attaching its pre-review annotations.',
+      'mission.queuedHint': 'No worker is active right now. Remaining tasks are waiting for slots, dependencies or retry cooldown.',
+      'mission.finishingHint': 'All agents have finished; the run is wrapping up.',
+      'mission.summarizingHint': 'All agents have settled; the final walkthrough is being generated.',
+      'mission.completedHint': 'The run completed. Open Output for the walkthrough and each agent result.',
+      'mission.failedHint': 'The run failed or was stopped. Check Needs attention and Output.',
+      'mission.cancelledHint': 'The run was stopped; no final summary was generated.',
+      'attention.title': 'Needs attention',
+      'attention.alert': 'Run alert',
+      'attention.taskFailed': 'Task failed',
+      'attention.open': 'View',
+      'attention.more': '{n} more',
+      'artifacts.title': 'Artifacts',
+      'artifacts.plan': 'Implementation plan',
+      'artifacts.planMeta': '{n} subtasks',
+      'artifacts.planPending': 'Generated after planning',
+      'artifacts.summary': 'Walkthrough',
+      'artifacts.summaryMeta': '{completed} / {total} completed',
+      'artifacts.summaryPending': 'Generated when the run finishes',
+      'artifacts.summaryReady': 'Summary ready',
+      'live.title': 'Live now',
+      'live.showAll': 'View all {n} active agents',
+      'live.empty': 'No agents are running right now',
+      'live.planning': 'No agents yet; planning the task…',
+      'live.summarizing': 'All agents are done; compiling the summary…',
+      'live.ended': 'This run has ended',
+      'live.noStream': 'Live stream is hidden for this tier; open the agent for details.',
+      'live.waiting': 'Waiting for model output…',
+      'live.preReview': 'Pre-review in progress…',
+      'live.retrying': 'Retry in {time}',
+      'live.attempt': 'Attempt {n}',
+      'live.for': 'for {time}',
+      'live.selected': 'Focused',
+      'activity.title': 'Activity',
+      'activity.latest': 'Latest first',
+      'activity.empty': 'No activity yet.',
+      'activity.more': 'Show all {n}',
+      'activity.less': 'Show less',
+      'event.runStarted': 'Run started',
+      'event.planSelected': 'Plan selected',
+      'event.evalDegraded': 'Evaluation degraded',
+      'event.agentStarted': 'Agent started',
+      'event.agentCompleted': 'Agent completed',
+      'event.agentFailed': 'Agent failed',
+      'event.validationDone': 'Pre-review finished',
+      'event.summaryReady': 'Walkthrough ready',
+      'event.summaryFallback': 'Walkthrough fell back to local summary',
+      'event.runFinished': 'Run finished',
+      'event.alert': 'Run alert',
+      'event.attempts': '{n} attempts',
+      'board.title': 'Agents',
+      'board.filter.all': 'All',
+      'board.filter.active': 'Active',
+      'board.filter.waiting': 'Waiting',
+      'board.filter.done': 'Done',
+      'board.filter.issues': 'Issues',
+      'board.empty': 'No agents in this view',
+      'controls.title': 'Run controls',
+      'controls.hint': 'Change tier, pre-review, budget and summary mode; edits apply to the live run immediately.',
+      'health.title': 'System health',
+      'health.summary': 'Heap {heap}% · loop {loop}ms · error {rate}%',
+      'output.kicker': 'DELIVERABLES',
+      'output.title': 'Output',
+      'output.empty': 'No Swarm run in this conversation yet.',
+      'output.waiting': 'Summary not ready yet',
+      'output.waitingHint': 'The run is still in progress. Completed agent results appear below; the final summary arrives when the run settles.',
+      'output.summarizingHint': 'Agent results are complete; the final walkthrough is being generated.',
+      'output.completedNoSummary': 'The run ended without a final summary to display.',
+      'output.reports': 'Agent reports',
+      'output.reportsMeta': '{n} completed results',
+      'output.reportsHint': 'Select a result to view its full output. Pre-review notes are advisory and never rewrite the original.',
+      'output.noReports': 'No completed agent results yet.',
+      'output.backToRun': 'View run',
+      'output.plan': 'View plan',
+      'dock.running': '{n} running',
+      'dock.reviewing': '{n} reviewing',
+      'dock.queued': '{n} queued',
+      'dock.sleeping': '{n} retrying',
+      'dock.done': '{done}/{total} done',
+      'dock.attention': '{n} need attention',
+      'dock.open': 'Open mission control',
+      'dock.output': 'View output',
+      'dock.dismiss': 'Dismiss',
     })
     const TIER_NAME_KEYS = { eco: 'tier.eco.name', balance: 'tier.balance.name', turbo: 'tier.turbo.name', xqc: 'tier.xqc.name' }
     const TIER_DESC_KEYS = { eco: 'tier.eco.desc', balance: 'tier.balance.desc', turbo: 'tier.turbo.desc', xqc: 'tier.xqc.desc' }
@@ -760,30 +970,6 @@ window.__ModuleLoader__.load({
         throw new Error((body && body.error) || `HTTP ${response.status}`)
       }
       return body.value
-    }
-
-    function sendLeave(sessionId) {
-      const body = JSON.stringify({ action: 'leave', sessionId })
-      try {
-        if (navigator.sendBeacon) {
-          const blob = new Blob([body], { type: 'application/json' })
-          if (navigator.sendBeacon(apiUrl('swarm-it/action'), blob)) return
-        }
-      } catch {
-        // fall through to fetch keepalive
-      }
-      try {
-        void fetch(apiUrl('swarm-it/action'), {
-          method: 'POST',
-          credentials: 'same-origin',
-          cache: 'no-store',
-          keepalive: true,
-          headers: { 'Content-Type': 'application/json' },
-          body,
-        }).catch(() => {})
-      } catch {
-        // ignored
-      }
     }
 
     function cleanStreams(snapshot, streams, selectedTaskId, detail) {
@@ -1089,7 +1275,9 @@ window.__ModuleLoader__.load({
             clearTimeout(pendingLeave)
             leaveTimers.delete(previous)
           }
-          sendLeave(previous)
+          // Switching conversations only changes which session this browser
+          // observes. The previous conversation's Swarm keeps running in the
+          // Host and its history stays attached to that conversation.
         }
         closeSource()
         detailSeq += 1
@@ -1125,7 +1313,6 @@ window.__ModuleLoader__.load({
             set({ drawerOpen: false })
             return
           }
-          sendLeave(sessionId)
           closeSource()
           detailSeq += 1
           set({
@@ -1417,6 +1604,131 @@ window.__ModuleLoader__.load({
       return t(`risk.${risk}`)
     }
 
+    function shortText(value, max = 96) {
+      const flat = String(value || '').replace(/\s+/g, ' ').trim()
+      return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat
+    }
+
+    function fmtTimeOfDay(ts) {
+      if (!Number.isFinite(ts) || ts <= 0) return ''
+      try {
+        return new Date(ts).toLocaleTimeString([], {
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+        })
+      } catch {
+        return ''
+      }
+    }
+
+    function formatElapsed(start, now, end) {
+      if (!Number.isFinite(start) || start <= 0) return '—'
+      const to = Number.isFinite(end) && end > 0 ? end : now
+      const seconds = Math.max(0, Math.round((to - start) / 1000))
+      const hours = Math.floor(seconds / 3600)
+      const minutes = Math.floor((seconds % 3600) / 60)
+      const rest = seconds % 60
+      return hours > 0
+        ? `${hours}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`
+        : `${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`
+    }
+
+    function runPhaseKey(run) {
+      if (!run) return 'queued'
+      if (run.status === 'evaluating') return 'planning'
+      if (run.status === 'summarizing') return 'summarizing'
+      if (run.status === 'completed') return 'completed'
+      if (run.status === 'cancelled') return 'cancelled'
+      if (run.status === 'failed') return 'failed'
+      if (run.counts.validating > 0) return 'verifying'
+      if (run.counts.running > 0) return 'running'
+      if (run.counts.queued > 0 || run.counts.sleeping > 0) return 'queued'
+      return 'finishing'
+    }
+
+    function phaseHintKey(run) {
+      return `mission.${runPhaseKey(run)}Hint`
+    }
+
+    function filterTasksBy(tasks, filter) {
+      if (filter === 'active') return tasks.filter((task) => task.status === 'running' || task.status === 'validating')
+      if (filter === 'waiting') return tasks.filter((task) => task.status === 'queued' || task.status === 'sleeping')
+      if (filter === 'done') return tasks.filter((task) => task.status === 'completed')
+      if (filter === 'issues') return tasks.filter((task) => task.status === 'failed')
+      return tasks
+    }
+
+    function buildActivity(t, run) {
+      if (!run) return []
+      const events = []
+      const push = (at, kind, title, detail = '', taskId = null) => {
+        if (!Number.isFinite(at) || at <= 0) return
+        events.push({
+          key: `${kind}-${at}-${taskId || 'run'}-${events.length}`,
+          at,
+          kind,
+          title,
+          detail,
+          taskId,
+        })
+      }
+      if (run.startedAt) push(run.startedAt, 'info', t('event.runStarted'))
+      if (run.evalFinishedAt) {
+        if (run.degradedEvaluation) {
+          push(run.evalFinishedAt, 'warning', t('event.evalDegraded'), shortText(run.evalError || '', 110))
+        } else {
+          const selected = (run.candidates || []).find((candidate) => candidate.id === run.selectedCandidateId)
+          push(run.evalFinishedAt, 'plan', t('event.planSelected'), selected ? planTitle(t, selected) : '')
+        }
+      }
+      for (const task of run.tasks || []) {
+        if (task.startedAt) {
+          const attempt = task.attempts > 1 ? ` · ${t('event.attempts', { n: task.attempts })}` : ''
+          push(task.startedAt, 'running', t('event.agentStarted'), `${task.title}${attempt}`, task.id)
+        }
+        if (task.validation && task.validation.reviewedAt) {
+          const risk = riskLabel(t, task.validation.hallucinationRisk)
+          push(task.validation.reviewedAt, 'info', t('event.validationDone'), `${task.title} · ${t('task.validatorRisk')} ${risk}`, task.id)
+        }
+        if (task.finishedAt) {
+          const failed = task.status === 'failed'
+          const attempt = task.attempts > 1 ? ` · ${t('event.attempts', { n: task.attempts })}` : ''
+          const reason = failed && task.error ? ` — ${shortText(task.error, 80)}` : ''
+          push(
+            task.finishedAt,
+            failed ? (task.canceled ? 'muted' : 'error') : 'success',
+            failed ? t('event.agentFailed') : t('event.agentCompleted'),
+            `${task.title}${reason}${attempt}`,
+            task.id,
+          )
+        }
+      }
+      for (const alert of run.alerts || []) {
+        if (alert.code === 'stress-test') continue
+        push(
+          alert.at,
+          alert.level === 'error' ? 'error' : 'warning',
+          t('event.alert'),
+          shortText(alert.message || '', 130),
+        )
+      }
+      if (run.summaryAt) {
+        push(
+          run.summaryAt,
+          run.summaryFallback ? 'warning' : 'success',
+          run.summaryFallback ? t('event.summaryFallback') : t('event.summaryReady'),
+        )
+      }
+      if (run.finishedAt) {
+        push(
+          run.finishedAt,
+          run.status === 'completed' ? 'success' : 'muted',
+          t('event.runFinished'),
+          t(`phase.${runPhaseKey(run)}`),
+        )
+      }
+      return events.sort((left, right) => right.at - left.at || left.key.localeCompare(right.key))
+    }
+
     function parsePreferenceEstimate(pending, tier, xqcValidator) {
       const costs = pending?.estimates?.tiers
       if (!costs) return null
@@ -1562,6 +1874,116 @@ window.__ModuleLoader__.load({
       h('span', { className: 'swrm-trigger-label' }, t('brand')),
       active ? h('span', { className: 'swrm-trigger-dot', title: t('trigger.busy'), 'aria-hidden': true }) : null,
       pending ? h('span', { className: 'swrm-trigger-pending', title: t('trigger.pending'), 'aria-hidden': true }, '!') : null)
+    }
+
+    // -----------------------------------------------------------------------
+    // In-conversation live dock (conversation.input.dock)
+    // -----------------------------------------------------------------------
+
+    function RunDockView({ t, snapshot, now, dismissedRunId = null, onOpen, onDismiss }) {
+      const run = snapshot && snapshot.state ? snapshot.state : null
+      const active = Boolean(run && snapshot.active)
+      const pending = Boolean(snapshot && snapshot.pending)
+      if (!run || pending) return null
+      const terminal = !active
+      if (terminal && dismissedRunId === run.id) return null
+      const events = buildActivity(t, run)
+      const latest = events[0]
+      const phase = runPhaseKey(run)
+      const counts = run.counts
+      const pieces = []
+      if (counts.running > 0) pieces.push(t('dock.running', { n: counts.running }))
+      if (counts.validating > 0) pieces.push(t('dock.reviewing', { n: counts.validating }))
+      if (counts.queued > 0) pieces.push(t('dock.queued', { n: counts.queued }))
+      if (counts.sleeping > 0) pieces.push(t('dock.sleeping', { n: counts.sleeping }))
+      if (counts.total > 0) pieces.push(t('dock.done', { done: counts.completed, total: counts.total }))
+      const attentionCount = (run.alerts || []).filter((alert) => alert.code !== 'stress-test').length
+        + (run.tasks || []).filter((task) => task.status === 'failed' && !task.canceled).length
+      const percent = counts.total > 0 ? Math.min(100, Math.round((counts.settled / counts.total) * 100)) : 0
+      const openTab = active ? 'run' : 'output'
+      const subtitle = latest
+        ? `${latest.title}${latest.detail ? ` · ${shortText(latest.detail, 70)}` : ''}`
+        : t(phaseHintKey(run))
+      return h('section', {
+        className: `swrm-live-dock is-${active ? 'active' : run.status}`,
+        'aria-label': t('brand'),
+      },
+      h('button', {
+        type: 'button',
+        className: 'swrm-live-dock-main',
+        onClick: () => onOpen(openTab),
+        'aria-label': `${t('brand')} — ${t(`phase.${phase}`)} — ${t('dock.open')}`,
+      },
+      h('span', { className: 'swrm-live-dock-icon', 'aria-hidden': true },
+        active
+          ? ((run.status === 'evaluating' || run.status === 'summarizing') ? h(Spinner) : h(IconSwarm))
+          : h(StatusDot, { status: run.status })),
+      h('span', { className: 'swrm-live-dock-copy' },
+        h('span', { className: 'swrm-live-dock-line' },
+          h('span', { className: 'swrm-live-dock-kicker' }, t('brand')),
+          h('span', { className: `swrm-live-dock-phase is-${run.status}` }, t(`phase.${phase}`)),
+          h('span', { className: 'swrm-mode-chip swrm-live-dock-tier' }, tierName(t, run.mode)),
+          attentionCount > 0
+            ? h('span', { className: 'swrm-live-dock-attention' }, t('dock.attention', { n: attentionCount }))
+            : null),
+        h('span', { className: 'swrm-live-dock-sub' },
+          pieces.length > 0 ? `${pieces.join(' · ')} — ${subtitle}` : subtitle),
+        counts.total > 0
+          ? h('span', {
+            className: 'swrm-live-dock-bar',
+            role: 'progressbar',
+            'aria-valuemin': 0,
+            'aria-valuemax': 100,
+            'aria-valuenow': percent,
+          }, h('span', { style: { width: `${percent}%` } }))
+          : null),
+      h('span', { className: 'swrm-live-dock-time' }, formatElapsed(run.startedAt, now, run.finishedAt))),
+      h('div', { className: 'swrm-live-dock-actions' },
+        h('button', {
+          type: 'button',
+          className: 'swrm-btn swrm-btn-small swrm-btn-secondary',
+          onClick: () => onOpen(openTab),
+        }, active ? t('dock.open') : t('dock.output')),
+        terminal
+          ? h('button', {
+            type: 'button',
+            className: 'swrm-icon-btn swrm-live-dock-close',
+            'aria-label': t('dock.dismiss'),
+            title: t('dock.dismiss'),
+            onClick: () => onDismiss(run.id),
+          }, h(IconClose))
+          : null))
+    }
+
+    function LiveRunDock({ session, t }) {
+      const state = useStore()
+      const sessionId = session && session.id
+      const snapshot = state.snapshot && state.snapshot.sessionId === sessionId ? state.snapshot : null
+      const run = snapshot && snapshot.state ? snapshot.state : null
+      const active = Boolean(run && snapshot.active)
+      const now = useNow(active)
+      const [dismissedRunId, setDismissedRunId] = useState(null)
+      useEffect(() => {
+        if (!sessionId) return undefined
+        store.bindSession(sessionId)
+        return () => store.unbindSession(sessionId)
+      }, [sessionId])
+      useEffect(() => {
+        if (!run) return
+        // A new run or a rerun of a dismissed run must bring the dock back.
+        if (active || run.id !== dismissedRunId) setDismissedRunId(null)
+      }, [run && run.id, active])
+      return h(RunDockView, {
+        t,
+        snapshot,
+        now,
+        dismissedRunId,
+        onOpen: (tab) => {
+          store.setTab(tab)
+          store.openDrawer()
+        },
+        onDismiss: (runId) => setDismissedRunId(runId),
+      })
     }
 
     // -----------------------------------------------------------------------
@@ -1797,7 +2219,18 @@ window.__ModuleLoader__.load({
         : state.connection === 'offline'
           ? t('drawer.connection.offline')
           : ''
-      const tabs = ['run', 'plan', 'history', 'prefs']
+      const tabs = ['run', 'plan', 'output', 'history', 'prefs']
+      const run = snapshot && snapshot.state ? snapshot.state : null
+      const tabBadge = (tab) => {
+        if (tab === 'run' && snapshot && snapshot.active) return { dot: true }
+        if (tab === 'output' && run && run.counts && run.counts.completed > 0) {
+          return { count: run.counts.completed }
+        }
+        if (tab === 'history' && snapshot && snapshot.history && snapshot.history.length > 0) {
+          return { count: snapshot.history.length }
+        }
+        return null
+      }
       return h('aside', {
         id: 'swrm-drawer',
         className: 'swrm-drawer',
@@ -1808,7 +2241,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'swrm-drawer-heading' },
           h('div', { className: 'swrm-drawer-title' }, h(IconSwarm), h('span', null, t('drawer.title'))),
           h('div', { className: 'swrm-drawer-sub' }, t('drawer.subtitle')),
-          h('div', { className: 'swrm-drawer-warning' }, t('drawer.switchWarning'))),
+          h('div', { className: 'swrm-drawer-warning', title: t('drawer.switchWarning') }, t('drawer.switchWarning'))),
         h('button', {
           ref: closeRef,
           type: 'button',
@@ -1828,17 +2261,25 @@ window.__ModuleLoader__.load({
           'aria-selected': state.tab === tab,
           className: `swrm-tab${state.tab === tab ? ' is-active' : ''}`,
           onClick: () => store.setTab(tab),
-        }, t(`tab.${tab}`)))),
+        },
+        h('span', { className: 'swrm-tab-label' }, t(`tab.${tab}`)),
+        tabBadge(tab)?.dot ? h('span', { className: 'swrm-tab-dot', 'aria-hidden': true }) : null,
+        tabBadge(tab)?.count
+          ? h('span', { className: 'swrm-tab-count', 'aria-hidden': true },
+            tabBadge(tab).count > 99 ? '99+' : String(tabBadge(tab).count))
+          : null))),
       h('div', { className: 'swrm-body' },
         !snapshot
           ? h('div', { className: 'swrm-empty' }, h(Spinner), h('span', null, t('loading')))
           : state.tab === 'run'
-            ? h(RunTab, { t, snapshot, ui: state })
+            ? h(RunTab, { key: run ? run.id : 'idle', t, snapshot, ui: state })
             : state.tab === 'plan'
               ? h(PlanTab, { t, snapshot, ui: state })
-              : state.tab === 'history'
-                ? h(HistoryTab, { t, snapshot })
-                : h(PrefsTab, { t, snapshot, ui: state })))
+              : state.tab === 'output'
+                ? h(OutputTab, { t, snapshot, ui: state })
+                : state.tab === 'history'
+                  ? h(HistoryTab, { t, snapshot })
+                  : h(PrefsTab, { t, snapshot, ui: state })))
     }
 
     // -----------------------------------------------------------------------
@@ -1931,14 +2372,526 @@ window.__ModuleLoader__.load({
           }, busy ? t('busy') : t('stress.start'))))
     }
 
+    function StatusCard({ t, snapshot, run }) {
+      const now = useNow(Boolean(run && snapshot.active), 1000)
+      const selectedCandidate = (run.candidates || []).find((candidate) => candidate.id === run.selectedCandidateId)
+      const phase = runPhaseKey(run)
+      const total = run.counts.total
+      const settled = run.counts.settled
+      const percent = total > 0 ? Math.min(100, Math.round((settled / total) * 100)) : 0
+      const emergency = () => {
+        if (window.confirm(t('run.emergencyConfirm'))) void store.emergencyStop(run.id)
+      }
+      const stats = [
+        { key: 'active', label: t('mission.active'), value: `${run.activeWorkers} / ${run.targetConcurrency}` },
+        { key: 'done', label: t('mission.completed'), value: `${run.counts.completed} / ${total}` },
+        { key: 'tokens', label: t('mission.tokens'), value: fmtCompactTokens(run.tokens.total.total) },
+        { key: 'elapsed', label: t('mission.elapsed'), value: formatElapsed(run.startedAt, now, run.finishedAt) },
+      ]
+      return h('section', { className: `swrm-card swrm-mission is-${run.status}` },
+        h('div', { className: 'swrm-mission-top' },
+          h('div', { className: 'swrm-mission-heading' },
+            h('div', { className: 'swrm-mission-kicker' }, t('mission.kicker')),
+            h('div', { className: 'swrm-mission-status' },
+              h('span', { className: `swrm-status-pill is-${run.status}` },
+                (run.status === 'evaluating' || run.status === 'summarizing') ? h(Spinner) : h(StatusDot, { status: run.status }),
+                t(`phase.${phase}`)),
+              h('span', { className: 'swrm-mode-chip' }, tierName(t, run.mode)),
+              h('span', { className: 'swrm-mode-chip' }, t(`summary.${run.summaryMode}`)),
+              run.mode === 'xqc'
+                ? h('span', { className: 'swrm-mode-chip' }, run.validatorEnabled ? t('mission.validatorOn') : t('mission.validatorOff'))
+                : null,
+              run.stressTest ? h('span', { className: 'swrm-mode-chip swrm-stress-chip' }, t('stress.badge')) : null,
+              run.budgetHalted ? h('span', { className: 'swrm-status-pill is-failed' }, t('run.budgetHalted')) : null)),
+          snapshot.active
+            ? h('button', {
+              type: 'button',
+              className: 'swrm-btn swrm-btn-danger swrm-btn-small swrm-mission-stop',
+              onClick: emergency,
+            }, t('run.emergency'))
+            : run.summary
+              ? h('button', {
+                type: 'button',
+                className: 'swrm-btn swrm-btn-primary swrm-btn-small swrm-mission-stop',
+                onClick: () => store.setTab('output'),
+              }, t('dock.output'))
+              : null),
+        h('div', { className: 'swrm-mission-task', title: run.taskPreview }, run.taskPreview),
+        h('div', { className: 'swrm-mission-hint-row' },
+          h('p', { className: 'swrm-mission-hint' }, t(phaseHintKey(run))),
+          selectedCandidate
+            ? h('span', { className: 'swrm-mission-plan' }, `${t('mission.currentPlan')} · ${shortText(planTitle(t, selectedCandidate), 52)}`)
+            : null),
+        h('div', { className: 'swrm-mission-stats' },
+          stats.map((stat) => h('div', { key: stat.key, className: 'swrm-mission-stat' },
+            h('span', { className: 'swrm-mission-stat-label' }, stat.label),
+            h('span', { className: 'swrm-mission-stat-value' }, stat.value)))),
+        total > 0
+          ? h('div', { className: 'swrm-mission-progress-wrap' },
+            h('div', { className: 'swrm-progress-meta' },
+              h('span', null, t('run.progress', { settled, total })),
+              h('span', null, `${percent}%`)),
+            h('div', {
+              className: 'swrm-progress swrm-mission-progress',
+              role: 'progressbar',
+              'aria-valuemin': 0,
+              'aria-valuemax': 100,
+              'aria-valuenow': percent,
+            }, h('span', { style: { width: `${percent}%` } })))
+          : (run.status === 'evaluating' || run.status === 'summarizing')
+            ? h('div', { className: 'swrm-progress is-indeterminate swrm-mission-progress', role: 'progressbar' }, h('span', null))
+            : null)
+    }
+
+    function AttentionStrip({ t, run, taskById, onSelect }) {
+      const items = []
+      for (const alert of run.alerts || []) {
+        if (alert.code === 'stress-test') continue
+        items.push({
+          key: `alert-${alert.code}`,
+          kind: alert.level === 'error' ? 'error' : 'warning',
+          title: t('attention.alert'),
+          text: alert.message || '',
+        })
+      }
+      for (const task of run.tasks || []) {
+        if (task.status !== 'failed' || task.canceled) continue
+        items.push({
+          key: `task-${task.id}`,
+          kind: 'error',
+          title: `${t('attention.taskFailed')} · ${task.title}`,
+          text: task.error || '',
+          taskId: task.id,
+        })
+      }
+      if (items.length === 0) return null
+      const shown = items.slice(0, 3)
+      const canRerun = (task) => Boolean(task && task.status === 'failed'
+        && (run.status === 'running' || run.status === 'completed'))
+      return h('section', { className: 'swrm-attention', 'aria-label': t('attention.title') },
+        h('div', { className: 'swrm-attention-head' },
+          h('span', { className: 'swrm-attention-dot', 'aria-hidden': true }, '!'),
+          h('span', { className: 'swrm-attention-title' }, t('attention.title')),
+          h('span', { className: 'swrm-attention-count' }, String(items.length))),
+        h('div', { className: 'swrm-attention-list' },
+          shown.map((item) => h('div', { key: item.key, className: `swrm-attention-item is-${item.kind}` },
+            h('div', { className: 'swrm-attention-copy' },
+              h('div', { className: 'swrm-attention-item-title' }, item.title),
+              item.text ? h('div', { className: 'swrm-attention-text' }, shortText(item.text, 150)) : null),
+            h('div', { className: 'swrm-attention-actions' },
+              item.taskId
+                ? h('button', {
+                  type: 'button',
+                  className: 'swrm-mini-btn',
+                  onClick: () => onSelect(item.taskId),
+                }, t('attention.open'))
+                : null,
+              item.taskId && canRerun(taskById.get(item.taskId))
+                ? h('button', {
+                  type: 'button',
+                  className: 'swrm-mini-btn is-primary',
+                  onClick: () => { void store.rerunTask(run.id, item.taskId) },
+                }, t('task.rerun'))
+                : null)))),
+        items.length > shown.length
+          ? h('div', { className: 'swrm-attention-more' }, t('attention.more', { n: items.length - shown.length }))
+          : null)
+    }
+
+    function ArtifactsRail({ t, run, onOpenPlan, onOpenOutput }) {
+      const selected = (run.candidates || []).find((candidate) => candidate.id === run.selectedCandidateId)
+      const summary = run.summary
+      const total = run.counts.total
+      const completed = run.counts.completed
+      return h('section', { className: 'swrm-artifacts', 'aria-label': t('artifacts.title') },
+        h('div', { className: 'swrm-section-head' },
+          h('div', { className: 'swrm-card-title' }, t('artifacts.title')),
+          h('span', { className: 'swrm-count-note' }, t('output.kicker'))),
+        h('div', { className: 'swrm-artifact-grid' },
+          h('button', { type: 'button', className: 'swrm-artifact', onClick: onOpenPlan },
+            h('span', { className: 'swrm-artifact-kicker' }, 'PLAN'),
+            h('span', { className: 'swrm-artifact-title' },
+              selected ? shortText(planTitle(t, selected), 42) : t('artifacts.plan')),
+            h('span', { className: 'swrm-artifact-meta' },
+              selected ? t('artifacts.planMeta', { n: selected.subtasks.length }) : t('artifacts.planPending')),
+            h('span', { className: 'swrm-artifact-arrow', 'aria-hidden': true }, '→')),
+          h('button', { type: 'button', className: 'swrm-artifact', onClick: onOpenOutput },
+            h('span', { className: 'swrm-artifact-kicker' }, 'WALKTHROUGH'),
+            h('span', { className: 'swrm-artifact-title' }, t('artifacts.summary')),
+            h('span', { className: 'swrm-artifact-meta' },
+              summary ? t('artifacts.summaryMeta', { completed, total }) : t('artifacts.summaryPending')),
+            h('span', { className: 'swrm-artifact-arrow', 'aria-hidden': true }, '→'))))
+    }
+
+    function LiveAgents({ t, run, tasks, now, ui, onSelect, onShowAll }) {
+      const active = tasks
+        .filter((task) => task.status === 'running' || task.status === 'validating' || task.status === 'sleeping')
+        .sort((left, right) => {
+          const priority = { running: 0, validating: 1, sleeping: 2 }
+          return (priority[left.status] - priority[right.status]) || ((left.startedAt || 0) - (right.startedAt || 0))
+        })
+      const selected = active.find((task) => task.id === ui.selectedTaskId)
+      let shown = active.slice(0, 4)
+      if (selected && !shown.some((task) => task.id === selected.id)) {
+        shown = [...shown.slice(0, 3), selected]
+      }
+      const streams = ui.streams || {}
+      const activeNow = run.counts.running + run.counts.validating
+      const emptyText = run.status === 'evaluating'
+        ? t('live.planning')
+        : run.status === 'summarizing'
+          ? t('live.summarizing')
+          : ['completed', 'cancelled', 'failed'].includes(run.status)
+            ? t('live.ended')
+            : run.counts.queued > 0 || run.counts.sleeping > 0
+              ? t('mission.queuedHint')
+              : t('live.empty')
+      return h('section', { className: 'swrm-section swrm-live' },
+        h('div', { className: 'swrm-section-head' },
+          h('div', { className: 'swrm-live-title-wrap' },
+            h('div', { className: 'swrm-card-title' }, t('live.title')),
+            activeNow > 0 ? h('span', { className: 'swrm-live-pulse', 'aria-hidden': true }) : null,
+            h('span', { className: 'swrm-count-note' }, active.length > 0
+              ? t('dock.done', { done: run.counts.settled, total: run.counts.total })
+              : '')),
+          active.length > 4
+            ? h('button', {
+              type: 'button',
+              className: 'swrm-mini-btn',
+              onClick: onShowAll,
+            }, t('live.showAll', { n: active.length }))
+            : null),
+        shown.length === 0
+          ? h('div', { className: 'swrm-live-empty' },
+            (run.status === 'evaluating' || run.status === 'summarizing') ? h(Spinner) : null,
+            h('span', null, emptyText))
+          : h('div', { className: 'swrm-live-grid' }, shown.map((task) => {
+            const stream = streams[task.id]
+            const selectedTask = task.id === ui.selectedTaskId
+            const elapsed = formatElapsed(task.startedAt, now)
+            const liveText = stream ? (stream.text || stream.reasoning || '') : ''
+            const streamLine = task.status === 'sleeping'
+              ? (task.sleep && task.sleep.retryAt && !task.sleep.paused
+                ? t('live.retrying', { time: fmtClock(task.sleep.retryAt - now) })
+                : (task.sleep?.reason || t('task.status.sleeping')))
+              : task.status === 'validating'
+                ? t('live.preReview')
+                : liveText
+                  ? shortText(liveText.slice(-220), 160)
+                  : (run.mode === 'turbo' || run.mode === 'xqc') ? t('live.waiting') : t('live.noStream')
+            return h('button', {
+              key: task.id,
+              type: 'button',
+              className: `swrm-live-card${selectedTask ? ' is-selected' : ''}`,
+              'aria-pressed': selectedTask,
+              onClick: () => onSelect(task.id),
+            },
+            h('span', { className: 'swrm-live-top' },
+              h('span', { className: 'swrm-live-state' }, h(StatusDot, { status: task.status }), h('span', null, phaseLabel(t, task))),
+              h('span', { className: 'swrm-live-elapsed' }, elapsed)),
+            h('span', { className: 'swrm-live-name' }, task.title),
+            h('span', { className: 'swrm-live-stream' }, streamLine),
+            h('span', { className: 'swrm-live-foot' },
+              h('span', null, task.attempts > 1 ? t('live.attempt', { n: task.attempts }) : t(`task.status.${task.status}`)),
+              h('span', null, fmtCompactTokens(task.tokens?.total || 0))))
+          })))
+    }
+
+    function ActivityStream({ t, run, events, expanded, onToggle, onSelect }) {
+      const visible = expanded ? events : events.slice(0, 6)
+      const renderBody = (event) => h(React.Fragment, null,
+        h('div', { className: 'swrm-event-top' },
+          h('span', { className: 'swrm-event-title' }, event.title),
+          h('time', { className: 'swrm-event-time' }, fmtTimeOfDay(event.at))),
+        event.detail ? h('div', { className: 'swrm-event-detail' }, event.detail) : null)
+      return h('section', { className: 'swrm-section swrm-activity' },
+        h('div', { className: 'swrm-section-head' },
+          h('div', { className: 'swrm-card-title' }, t('activity.title')),
+          h('span', { className: 'swrm-count-note' }, t('activity.latest'))),
+        events.length === 0
+          ? h('p', { className: 'swrm-note' }, t('activity.empty'))
+          : h(React.Fragment, null,
+            h('ol', { className: 'swrm-event-list' }, visible.map((event) => h('li', {
+              key: event.key,
+              className: `swrm-event is-${event.kind}${event.taskId ? ' is-clickable' : ''}`,
+            },
+            h('span', { className: 'swrm-event-rail', 'aria-hidden': true }, h('span', { className: 'swrm-event-dot' })),
+            event.taskId
+              ? h('button', {
+                type: 'button',
+                className: 'swrm-event-body is-button',
+                onClick: () => onSelect(event.taskId),
+              }, renderBody(event))
+              : h('div', { className: 'swrm-event-body' }, renderBody(event))))),
+            events.length > 6
+              ? h('button', {
+                type: 'button',
+                className: 'swrm-mini-btn swrm-activity-toggle',
+                onClick: onToggle,
+              }, expanded ? t('activity.less') : t('activity.more', { n: events.length }))
+              : null))
+    }
+
+    function HealthFold({ t, run, open, onToggle }) {
+      const metrics = run.metrics || {}
+      const level = metrics.level || 'healthy'
+      const sampled = Number.isFinite(metrics.sampledAt) && metrics.sampledAt > 0
+      const errors = metrics.errorStats
+      const summary = sampled
+        ? t('health.summary', {
+          heap: Math.round((metrics.heapRatio || 0) * 100),
+          loop: Number(metrics.eventLoopP99Ms || 0).toFixed(1),
+          rate: Math.round((errors?.errorRate || 0) * 100),
+        })
+        : t('metrics.waiting')
+      return h('section', { className: `swrm-fold swrm-health${open ? ' is-open' : ''}` },
+        h('button', {
+          type: 'button',
+          className: 'swrm-fold-head',
+          'aria-expanded': open,
+          onClick: onToggle,
+        },
+        h('span', { className: 'swrm-fold-chevron', 'aria-hidden': true }, open ? '▾' : '▸'),
+        h('span', { className: 'swrm-fold-title' }, t('health.title')),
+        h('span', { className: `swrm-level is-${level}` }, t(`metrics.level.${level}`))),
+        h('div', { className: 'swrm-fold-summary' }, summary),
+        open ? h('div', { className: 'swrm-fold-body' }, h(MetricsCard, { t, run })) : null)
+    }
+
+    function RunControls({ t, run, open, onToggle }) {
+      const [budgetDraft, setBudgetDraft] = useState(run.budgetLimit ? String(run.budgetLimit) : '')
+      useEffect(() => {
+        setBudgetDraft(run.budgetLimit ? String(run.budgetLimit) : '')
+      }, [run.id, run.budgetLimit])
+      const runningNow = run.counts.running + run.counts.validating
+      const validatorDisabled = ['completed', 'cancelled', 'failed', 'summarizing'].includes(run.status)
+      const canEditBudget = !run.terminated && ['evaluating', 'running', 'completed'].includes(run.status)
+      const budgetHaltedLive = run.budgetHalted && ['evaluating', 'running'].includes(run.status)
+      const canSwitchTier = !run.terminated && run.status === 'running' && !run.budgetHalted
+      const canSwitchSummary = !run.terminated && ['evaluating', 'running'].includes(run.status)
+      const changeTier = (mode) => {
+        if (!canSwitchTier || mode === run.mode) return
+        if (window.confirm(t('run.changeTierConfirm'))) void store.switchTier(run.id, mode)
+      }
+      const applyBudget = () => {
+        const raw = budgetDraft.trim()
+        const limit = raw === '' ? null : Number(raw)
+        if (limit !== null && (!Number.isFinite(limit) || limit <= 0)) {
+          store.showError(t('launcher.budgetInvalid'))
+          return
+        }
+        void store.setBudget(run.id, limit)
+      }
+      const summaryLine = [
+        tierName(t, run.mode),
+        t(SUMMARY_NAME_KEYS[run.summaryMode] || 'summary.strict'),
+        run.budgetLimit ? `${t('run.budget')} ${fmtInt(run.budgetLimit)}` : t('run.budgetNone'),
+        run.mode === 'xqc' ? (run.validatorEnabled ? t('mission.validatorOn') : t('mission.validatorOff')) : '',
+      ].filter(Boolean).join(' · ')
+      return h('section', { className: `swrm-fold swrm-controls${open ? ' is-open' : ''}` },
+        h('button', {
+          type: 'button',
+          className: 'swrm-fold-head',
+          'aria-expanded': open,
+          onClick: onToggle,
+        },
+        h('span', { className: 'swrm-fold-chevron', 'aria-hidden': true }, open ? '▾' : '▸'),
+        h('span', { className: 'swrm-fold-title' }, summaryLine),
+        h('span', { className: 'swrm-fold-meta' }, t('controls.title'))),
+        open ? h('div', { className: 'swrm-fold-body' },
+          h('p', { className: 'swrm-fineprint' }, t('controls.hint')),
+          run.mode === 'xqc'
+            ? h('div', { className: 'swrm-switch-row' },
+              h('div', null,
+                h('div', { className: 'swrm-field-label' }, t('run.validatorSwitch')),
+                h('div', { className: 'swrm-field-hint' },
+                  run.validatorBroken ? t('run.validatorBroken') : t('run.validatorOnHint'))),
+              h(Switch, {
+                checked: Boolean(run.validatorEnabled),
+                onChange: (next) => void store.setValidator(run.id, next),
+                label: t('run.validatorSwitch'),
+                disabled: validatorDisabled,
+              }))
+            : null,
+          h('div', { className: 'swrm-policy-controls' },
+            h('div', { className: 'swrm-policy-group' },
+              h('span', { className: 'swrm-field-label' }, t('run.changeTier')),
+              h('div', { className: 'swrm-pill-group swrm-pill-group-start' },
+                TIER_IDS.map((mode) => h('button', {
+                  key: mode,
+                  type: 'button',
+                  className: `swrm-pill-btn${run.mode === mode ? ' is-active' : ''}`,
+                  'aria-pressed': run.mode === mode,
+                  disabled: !canSwitchTier,
+                  title: canSwitchTier ? t('run.changeTier') : t('run.tierDisabledHint'),
+                  onClick: () => changeTier(mode),
+                }, tierName(t, mode))))),
+            h('div', { className: 'swrm-policy-group' },
+              h('span', { className: 'swrm-field-label' }, t('run.summaryModeLabel')),
+              h('div', { className: 'swrm-pill-group swrm-pill-group-start' },
+                ['strict', 'compensating'].map((mode) => h('button', {
+                  key: mode,
+                  type: 'button',
+                  className: `swrm-pill-btn${run.summaryMode === mode ? ' is-active' : ''}`,
+                  'aria-pressed': run.summaryMode === mode,
+                  disabled: !canSwitchSummary,
+                  title: canSwitchSummary ? t('run.setSummaryMode') : t('run.summaryModeLocked'),
+                  onClick: () => {
+                    if (canSwitchSummary && mode !== run.summaryMode) void store.setRunSummaryMode(run.id, mode)
+                  },
+                }, t(SUMMARY_NAME_KEYS[mode])))))),
+          run.nativeLimit < run.cap
+            ? h('div', { className: 'swrm-alert is-warning' }, t('run.nativeClamp', { native: run.nativeLimit, cap: run.effectiveCap }))
+            : null,
+          h('div', { className: 'swrm-budget-row' },
+            h('div', { className: 'swrm-budget-readout' },
+              h('span', { className: 'swrm-kv-label' }, t('run.budget')),
+              h('span', { className: 'swrm-kv-value' },
+                run.budgetLimit
+                  ? t('run.budgetValue', { total: fmtInt(run.tokens.total.total), limit: fmtInt(run.budgetLimit) })
+                  : t('run.budgetNone'))),
+            canEditBudget
+              ? h('div', { className: 'swrm-budget-controls' },
+                h('input', {
+                  className: 'swrm-input swrm-budget-input',
+                  type: 'number',
+                  min: 1,
+                  step: 'any',
+                  inputMode: 'numeric',
+                  value: budgetDraft,
+                  'aria-label': t('run.budgetInputLabel'),
+                  placeholder: t('drawer.budgetPlaceholder'),
+                  onChange: (event) => setBudgetDraft(event.target.value),
+                  onKeyDown: (event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault()
+                      applyBudget()
+                    }
+                  },
+                }),
+                h('button', {
+                  type: 'button',
+                  className: 'swrm-btn swrm-btn-small swrm-btn-secondary',
+                  onClick: applyBudget,
+                }, t('run.setBudget')))
+              : null),
+          run.budgetHalted && !run.terminated
+            ? h('p', { className: 'swrm-fineprint swrm-budget-hint' },
+              t(budgetHaltedLive ? 'run.budgetRaiseHint' : 'run.budgetRerunHint'))
+            : null,
+          h('div', { className: 'swrm-control-kv-grid' },
+            h('div', { className: 'swrm-kv' },
+              h('span', { className: 'swrm-kv-label' }, t('history.peak')),
+              h('span', { className: 'swrm-kv-value' }, fmtInt(run.peakActive))),
+            h('div', { className: 'swrm-kv' },
+              h('span', { className: 'swrm-kv-label' }, t('run.concurrencyLabel')),
+              h('span', { className: 'swrm-kv-value' }, `${runningNow} / ${run.targetConcurrency} / ${run.effectiveCap}`)),
+            h('div', { className: 'swrm-kv' },
+              h('span', { className: 'swrm-kv-label' }, t('run.breaker')),
+              h('span', { className: `swrm-kv-value is-${run.circuitBreaker?.state || 'closed'}` },
+                t(`run.breaker.${run.circuitBreaker?.state || 'closed'}`)))))
+        : null)
+    }
+
+    function OutputTab({ t, snapshot, ui }) {
+      const run = snapshot.state
+      if (!run) {
+        return h('div', { className: 'swrm-empty swrm-empty-card' }, t('output.empty'))
+      }
+      const tasks = run.tasks || []
+      const reports = tasks.filter((task) => task.status === 'completed')
+      const selectedReport = reports.find((task) => task.id === ui.selectedTaskId) || null
+      const total = run.counts.total
+      const completed = run.counts.completed
+      const waiting = run.status === 'evaluating' || run.status === 'running' || run.status === 'summarizing'
+      return h('div', { className: 'swrm-stack swrm-output' },
+        h('section', { className: 'swrm-card swrm-output-hero' },
+          h('div', { className: 'swrm-output-top' },
+            h('div', null,
+              h('div', { className: 'swrm-mission-kicker' }, t('output.kicker')),
+              h('div', { className: 'swrm-output-title' }, h(IconSwarm), h('span', null, t('output.title')))),
+            h('div', { className: 'swrm-card-actions' },
+              h('button', {
+                type: 'button',
+                className: 'swrm-btn swrm-btn-small swrm-btn-secondary',
+                onClick: () => store.setTab('run'),
+              }, t('output.backToRun')),
+              h('button', {
+                type: 'button',
+                className: 'swrm-btn swrm-btn-small swrm-btn-secondary',
+                onClick: () => store.setTab('plan'),
+              }, t('output.plan')))),
+          h('div', { className: 'swrm-output-task', title: run.taskPreview }, run.taskPreview),
+          h('div', { className: 'swrm-output-meta' },
+            h('span', { className: `swrm-status-pill is-${run.status}` }, t(`phase.${runPhaseKey(run)}`)),
+            h('span', { className: 'swrm-mode-chip' }, tierName(t, run.mode)),
+            h('span', { className: 'swrm-mode-chip' }, t(`summary.${run.summaryMode}`)),
+            h('span', { className: 'swrm-count-note' }, t('artifacts.summaryMeta', { completed, total })))),
+        run.summary
+          ? h(SummaryCard, { t, run })
+          : h('section', { className: 'swrm-card swrm-output-waiting' },
+            h('div', { className: 'swrm-card-head' },
+              waiting ? h(Spinner) : null,
+              h('div', { className: 'swrm-card-title' }, t('output.waiting'))),
+            h('p', { className: 'swrm-note' },
+              run.status === 'summarizing'
+                ? t('output.summarizingHint')
+                : waiting
+                  ? t('output.waitingHint')
+                  : t('output.completedNoSummary'))),
+        h('section', { className: 'swrm-section swrm-output-reports' },
+          h('div', { className: 'swrm-section-head' },
+            h('div', { className: 'swrm-card-title' }, t('output.reports')),
+            h('span', { className: 'swrm-count-note' }, t('output.reportsMeta', { n: reports.length }))),
+          h('p', { className: 'swrm-note' }, t('output.reportsHint')),
+          reports.length > 0
+            ? h(React.Fragment, null,
+              h(VirtualTaskList, {
+                t,
+                run,
+                tasks: reports,
+                now: Date.now(),
+                selectedTaskId: ui.selectedTaskId,
+              }),
+              selectedReport
+                ? h('div', { id: 'swrm-agent-detail' }, h(TaskDetail, { t, run, task: selectedReport, ui }))
+                : null)
+            : h('div', { className: 'swrm-board-empty' }, t('output.noReports'))))
+    }
+
     function RunTab({ t, snapshot, ui }) {
       const run = snapshot.state
       const tasks = run ? run.tasks || [] : []
-      const now = useNow(tasks.some((task) => task.status === 'sleeping'), 1000)
-      const sortedTasks = useMemo(() => sortTasksForList(tasks), [run && run.id, tasks])
+      const now = useNow(Boolean(run && snapshot.active), 1000)
+      const [filter, setFilter] = useState('all')
+      const [activityExpanded, setActivityExpanded] = useState(false)
+      const [controlsOpen, setControlsOpen] = useState(() => Boolean(run
+        && (run.budgetHalted || run.validatorBroken || run.circuitBreaker?.state === 'open')))
+      const [healthOpen, setHealthOpen] = useState(() => Boolean(run
+        && (run.staticFallback || ['alert', 'emergency'].includes(run.metrics?.level))))
+      const criticalControls = Boolean(run
+        && (run.budgetHalted || run.validatorBroken || run.circuitBreaker?.state === 'open'))
+      useEffect(() => {
+        if (criticalControls) setControlsOpen(true)
+      }, [criticalControls, run && run.id])
+      const orderedTasks = useMemo(() => sortTasksForList(tasks), [run && run.id, tasks])
       const selectedTask = run && ui.selectedTaskId
         ? tasks.find((task) => task.id === ui.selectedTaskId) || null
         : null
+      const events = useMemo(() => buildActivity(t, run), [
+        run && run.id,
+        run && run.status,
+        run && run.evalFinishedAt,
+        run && run.finishedAt,
+        run && run.summaryAt,
+        run && run.selectedCandidateId,
+        run && run.degradedEvaluation,
+        run && run.alerts,
+        run && run.tasks,
+        t,
+      ])
+      const filteredTasks = useMemo(() => filterTasksBy(orderedTasks, filter), [orderedTasks, filter])
+      const taskById = useMemo(() => new Map(tasks.map((task) => [task.id, task])), [tasks])
       const isTerminal = Boolean(run && ['completed', 'cancelled', 'failed'].includes(run.status))
 
       if (!run) {
@@ -1970,235 +2923,124 @@ window.__ModuleLoader__.load({
           }))
       }
 
-      return h('div', { className: 'swrm-stack' },
+      const focusTask = (taskId, toggle = false) => {
+        if (toggle && ui.selectedTaskId === taskId) {
+          store.selectTask(null)
+          return
+        }
+        store.selectTask(taskId)
+        if (typeof document !== 'undefined') {
+          setTimeout(() => {
+            document.getElementById('swrm-agent-detail')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+          }, 60)
+        }
+      }
+      const showAllActive = () => {
+        setFilter('active')
+        if (typeof document !== 'undefined') {
+          setTimeout(() => {
+            document.getElementById('swrm-board')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+          }, 40)
+        }
+      }
+      const filterCounts = {
+        all: tasks.length,
+        active: filterTasksBy(tasks, 'active').length,
+        waiting: filterTasksBy(tasks, 'waiting').length,
+        done: filterTasksBy(tasks, 'done').length,
+        issues: filterTasksBy(tasks, 'issues').length,
+      }
+      const filters = [
+        ['all', 'board.filter.all'],
+        ['active', 'board.filter.active'],
+        ['waiting', 'board.filter.waiting'],
+        ['done', 'board.filter.done'],
+        ['issues', 'board.filter.issues'],
+      ]
+
+      return h('div', { className: 'swrm-stack swrm-mission-stack' },
         h(StatusCard, { t, snapshot, run }),
-        run.status === 'evaluating'
-          ? h('section', { className: 'swrm-card swrm-progress-card' },
-            h('div', { className: 'swrm-card-head' },
-              h(Spinner),
-              h('div', { className: 'swrm-card-title' }, t('run.evaluatingTitle'))),
-            h('p', { className: 'swrm-note' }, t('run.evaluatingHint')),
-            h('div', { className: 'swrm-progress is-indeterminate' }, h('span', null)))
-          : null,
-        run.status === 'summarizing'
-          ? h('section', { className: 'swrm-card swrm-progress-card' },
-            h('div', { className: 'swrm-card-head' },
-              h(Spinner),
-              h('div', { className: 'swrm-card-title' }, t('run.summarizingTitle'))),
-            h('p', { className: 'swrm-note' }, t('run.summarizingHint')))
-          : null,
-        run.alerts && run.alerts.length > 0 ? h(AlertList, { t, alerts: run.alerts }) : null,
-        h(MetricsCard, { t, run }),
-        run.summary ? h(SummaryCard, { t, run }) : null,
+        h(AttentionStrip, { t, run, taskById, onSelect: (taskId) => focusTask(taskId) }),
+        h(RunControls, {
+          t,
+          run,
+          open: controlsOpen,
+          onToggle: () => setControlsOpen((value) => !value),
+        }),
+        h(LiveAgents, {
+          t,
+          run,
+          tasks,
+          now,
+          ui,
+          onSelect: (taskId) => focusTask(taskId, true),
+          onShowAll: showAllActive,
+        }),
+        h(ActivityStream, {
+          t,
+          run,
+          events,
+          expanded: activityExpanded,
+          onToggle: () => setActivityExpanded((value) => !value),
+          onSelect: (taskId) => focusTask(taskId),
+        }),
+        h(ArtifactsRail, {
+          t,
+          run,
+          onOpenPlan: () => store.setTab('plan'),
+          onOpenOutput: () => store.setTab('output'),
+        }),
         tasks.length > 0
-          ? h('section', { className: 'swrm-section' },
+          ? h('section', { className: 'swrm-section swrm-board', id: 'swrm-board' },
             h('div', { className: 'swrm-section-head' },
-              h('div', { className: 'swrm-card-title' }, t('task.listTitle')),
-              h('span', { className: 'swrm-count-note' }, t('count.completed') + ` ${run.counts.completed} · ` + t('count.failed') + ` ${run.counts.failed} · ` + t('count.queued') + ` ${run.counts.queued}`)),
-            h('p', { className: 'swrm-note' }, t('task.listHint')),
-            h(VirtualTaskList, {
-              t,
-              run,
-              tasks: sortedTasks,
-              now,
-              selectedTaskId: ui.selectedTaskId,
-            }),
+              h('div', { className: 'swrm-card-title' }, t('board.title')),
+              h('span', { className: 'swrm-count-note' }, `${filteredTasks.length} / ${tasks.length}`)),
+            h('div', { className: 'swrm-filter-bar', role: 'tablist', 'aria-label': t('board.title') },
+              filters.map(([key, labelKey]) => h('button', {
+                key,
+                type: 'button',
+                role: 'tab',
+                'aria-selected': filter === key,
+                className: `swrm-filter-chip${filter === key ? ' is-active' : ''}`,
+                onClick: () => setFilter(key),
+              }, h('span', null, t(labelKey)), h('span', { className: 'swrm-filter-count' }, String(filterCounts[key]))))),
+            filteredTasks.length > 0
+              ? h(VirtualTaskList, {
+                t,
+                run,
+                tasks: filteredTasks,
+                now,
+                selectedTaskId: ui.selectedTaskId,
+              })
+              : h('div', { className: 'swrm-board-empty' }, t('board.empty')),
             selectedTask
-              ? h(TaskDetail, { t, run, task: selectedTask, ui })
+              ? h('div', { id: 'swrm-agent-detail' }, h(TaskDetail, { t, run, task: selectedTask, ui }))
               : null)
           : null,
+        h(HealthFold, {
+          t,
+          run,
+          open: healthOpen,
+          onToggle: () => setHealthOpen((value) => !value),
+        }),
         isTerminal
           ? h('div', { className: 'swrm-terminal' },
             h('p', { className: 'swrm-note' }, t('terminal.nextHint')),
             h('p', { className: 'swrm-fineprint' }, t('terminal.nextTip')),
             h('div', { className: 'swrm-terminal-actions' },
+              run.summary
+                ? h('button', {
+                  type: 'button',
+                  className: 'swrm-btn swrm-btn-small swrm-btn-primary',
+                  onClick: () => store.setTab('output'),
+                }, t('dock.output'))
+                : null,
               h('button', {
                 type: 'button',
                 className: 'swrm-btn swrm-btn-small swrm-btn-secondary',
                 onClick: () => void store.preparePending(),
               }, t('guide.useLatest'))))
           : null)
-    }
-
-    function StatusCard({ t, snapshot, run }) {
-      const [budgetDraft, setBudgetDraft] = useState(run.budgetLimit ? String(run.budgetLimit) : '')
-      useEffect(() => {
-        setBudgetDraft(run.budgetLimit ? String(run.budgetLimit) : '')
-      }, [run.id])
-      const isTerminal = ['completed', 'cancelled', 'failed'].includes(run.status)
-      const runningNow = run.counts.running + run.counts.validating
-      const selectedCandidate = (run.candidates || []).find((candidate) => candidate.id === run.selectedCandidateId)
-      const total = run.counts.total
-      const settled = run.counts.settled
-      const percent = total > 0 ? Math.min(100, Math.round((settled / total) * 100)) : 0
-      const showProgress = total > 0
-      const validatorDisabled = ['completed', 'cancelled', 'failed', 'summarizing'].includes(run.status)
-      const emergency = () => {
-        if (window.confirm(t('run.emergencyConfirm'))) void store.emergencyStop(run.id)
-      }
-      const canEditBudget = !run.terminated
-        && ['evaluating', 'running', 'completed'].includes(run.status)
-      const budgetHaltedLive = run.budgetHalted && ['evaluating', 'running'].includes(run.status)
-      const canSwitchTier = !run.terminated && run.status === 'running' && !run.budgetHalted
-      const canSwitchSummary = !run.terminated && ['evaluating', 'running'].includes(run.status)
-      const changeTier = (mode) => {
-        if (!canSwitchTier || mode === run.mode) return
-        if (window.confirm(t('run.changeTierConfirm'))) void store.switchTier(run.id, mode)
-      }
-      const applyBudget = () => {
-        const raw = budgetDraft.trim()
-        const limit = raw === '' ? null : Number(raw)
-        if (limit !== null && (!Number.isFinite(limit) || limit <= 0)) {
-          store.showError(t('launcher.budgetInvalid'))
-          return
-        }
-        void store.setBudget(run.id, limit)
-      }
-      return h('section', { className: 'swrm-card swrm-status-card' },
-        h('div', { className: 'swrm-status-top' },
-          h('div', { className: 'swrm-status-left' },
-            h('span', { className: `swrm-status-pill is-${run.status}` },
-              (run.status === 'evaluating' || run.status === 'summarizing') ? h(Spinner) : null,
-              t(STATUS_KEYS[run.status] || run.status)),
-            h('span', { className: 'swrm-mode-chip' }, t('run.modeLine', { mode: tierName(t, run.mode), cap: run.cap })),
-            h('span', { className: 'swrm-mode-chip' }, t(`summary.${run.summaryMode}`)),
-            run.stressTest ? h('span', { className: 'swrm-mode-chip swrm-stress-chip' }, t('stress.badge')) : null,
-            run.budgetHalted ? h('span', { className: 'swrm-status-pill is-failed' }, t('run.budgetHalted')) : null),
-          snapshot.active
-            ? h('button', {
-              type: 'button',
-              className: 'swrm-btn swrm-btn-danger swrm-btn-small',
-              onClick: emergency,
-            }, t('run.emergency'))
-            : null),
-        run.mode === 'xqc'
-          ? h('div', { className: 'swrm-switch-row' },
-            h('div', null,
-              h('div', { className: 'swrm-field-label' }, t('run.validatorSwitch')),
-              h('div', { className: 'swrm-field-hint' },
-                run.validatorBroken ? t('run.validatorBroken') : t('run.validatorOnHint'))),
-            h(Switch, {
-              checked: Boolean(run.validatorEnabled),
-              onChange: (next) => void store.setValidator(run.id, next),
-              label: t('run.validatorSwitch'),
-              disabled: validatorDisabled,
-            }))
-          : null,
-        h('div', { className: 'swrm-policy-controls' },
-          h('div', { className: 'swrm-policy-group' },
-            h('span', { className: 'swrm-field-label' }, t('run.changeTier')),
-            h('div', { className: 'swrm-pill-group swrm-pill-group-start' },
-              TIER_IDS.map((mode) => h('button', {
-                key: mode,
-                type: 'button',
-                className: `swrm-pill-btn${run.mode === mode ? ' is-active' : ''}`,
-                'aria-pressed': run.mode === mode,
-                disabled: !canSwitchTier,
-                title: canSwitchTier ? t('run.changeTier') : t('run.tierDisabledHint'),
-                onClick: () => changeTier(mode),
-              }, tierName(t, mode))))),
-          h('div', { className: 'swrm-policy-group' },
-            h('span', { className: 'swrm-field-label' }, t('run.summaryModeLabel')),
-            h('div', { className: 'swrm-pill-group swrm-pill-group-start' },
-              ['strict', 'compensating'].map((mode) => h('button', {
-                key: mode,
-                type: 'button',
-                className: `swrm-pill-btn${run.summaryMode === mode ? ' is-active' : ''}`,
-                'aria-pressed': run.summaryMode === mode,
-                disabled: !canSwitchSummary,
-                title: canSwitchSummary ? t('run.setSummaryMode') : t('run.summaryModeLocked'),
-                onClick: () => {
-                  if (canSwitchSummary && mode !== run.summaryMode) void store.setRunSummaryMode(run.id, mode)
-                },
-              }, t(SUMMARY_NAME_KEYS[mode])))))),
-        run.nativeLimit < run.cap
-          ? h('div', { className: 'swrm-alert is-warning' }, t('run.nativeClamp', { native: run.nativeLimit, cap: run.effectiveCap }))
-          : null,
-        h('div', { className: 'swrm-kv' },
-          h('span', { className: 'swrm-kv-label' }, t('run.concurrency')),
-          h('span', { className: 'swrm-kv-value' },
-            t('run.concurrency', { active: run.activeWorkers, target: run.targetConcurrency, cap: run.effectiveCap }))),
-        h('div', { className: 'swrm-kv' },
-          h('span', { className: 'swrm-kv-label' }, t('history.peak')),
-          h('span', { className: 'swrm-kv-value' }, fmtInt(run.peakActive))),
-        h('div', { className: 'swrm-count-grid' },
-          [
-            [t('count.completed'), run.counts.completed, 'completed'],
-            [t('count.running'), runningNow, 'running'],
-            [t('count.queued'), run.counts.queued, 'queued'],
-            [t('count.sleeping'), run.counts.sleeping, 'sleeping'],
-            [t('count.failed'), run.counts.failed, 'failed'],
-          ].map(([label, value, status]) => h('div', { key: label, className: 'swrm-count-cell' },
-            h('span', { className: 'swrm-count-label' }, label),
-            h('span', { className: 'swrm-count-value' }, h(StatusDot, { status }), fmtInt(value))))),
-        showProgress
-          ? h('div', { className: 'swrm-progress-wrap' },
-            h('div', { className: 'swrm-progress-meta' },
-              h('span', null, t('run.progress', { settled, total })),
-              h('span', null, `${percent}%`)),
-            h('div', { className: 'swrm-progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': percent },
-              h('span', { style: { width: `${percent}%` } })))
-          : null,
-        selectedCandidate
-          ? h('div', { className: 'swrm-kv' },
-            h('span', { className: 'swrm-kv-label' }, t('run.selectedPlan', { name: planTitle(t, selectedCandidate) })))
-          : null,
-        h('div', { className: 'swrm-token-grid' },
-          h('div', { className: 'swrm-token-main' },
-            h('span', { className: 'swrm-kv-label' }, t('run.tokens')),
-            h('span', { className: 'swrm-token-total' }, t('run.tokensTotal', { total: fmtInt(run.tokens.total.total) }))),
-          h('div', { className: 'swrm-token-breakdown' },
-            t('run.tokensBreakdown', {
-              eval: fmtInt(run.tokens.eval.total),
-              worker: fmtInt(run.tokens.worker.total),
-              validator: fmtInt(run.tokens.validator.total),
-              summary: fmtInt(run.tokens.summary.total),
-            })),
-          h('div', { className: 'swrm-token-meta' },
-            h('span', null, t('run.estimate', { estimate: fmtInt(run.planEstimate) })),
-            run.tokens.total.total > 0
-              ? h('span', null, t('run.actual', { actual: fmtInt(run.tokens.total.total) }))
-              : null)),
-        h('div', { className: 'swrm-budget-row' },
-          h('div', { className: 'swrm-budget-readout' },
-            h('span', { className: 'swrm-kv-label' }, t('run.budget')),
-            h('span', { className: 'swrm-kv-value' },
-              run.budgetLimit
-                ? t('run.budgetValue', { total: fmtInt(run.tokens.total.total), limit: fmtInt(run.budgetLimit) })
-                : t('run.budgetNone'))),
-          canEditBudget
-            ? h('div', { className: 'swrm-budget-controls' },
-              h('input', {
-                className: 'swrm-input swrm-budget-input',
-                type: 'number',
-                min: 1,
-                step: 'any',
-                inputMode: 'numeric',
-                value: budgetDraft,
-                'aria-label': t('run.budgetInputLabel'),
-                placeholder: t('drawer.budgetPlaceholder'),
-                onChange: (event) => setBudgetDraft(event.target.value),
-                onKeyDown: (event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault()
-                    applyBudget()
-                  }
-                },
-              }),
-              h('button', {
-                type: 'button',
-                className: 'swrm-btn swrm-btn-small swrm-btn-secondary',
-                onClick: applyBudget,
-              }, t('run.setBudget')))
-            : null),
-        run.budgetHalted && !run.terminated
-          ? h('p', { className: 'swrm-fineprint swrm-budget-hint' },
-            t(budgetHaltedLive ? 'run.budgetRaiseHint' : 'run.budgetRerunHint'))
-          : null,
-        h('div', { className: 'swrm-kv' },
-          h('span', { className: 'swrm-kv-label' }, t('run.breaker')),
-          h('span', { className: `swrm-kv-value is-${run.circuitBreaker?.state || 'closed'}` },
-            t(`run.breaker.${run.circuitBreaker?.state || 'closed'}`))))
     }
 
     function MetricCell({ label, value, level }) {
@@ -2262,6 +3104,103 @@ window.__ModuleLoader__.load({
           h('span', null, alert.message))))
     }
 
+    function inlineMarkdown(text) {
+      const nodes = []
+      const pattern = /(\*\*[^*]+\*\*|`[^`]+`)/g
+      let last = 0
+      let match
+      while ((match = pattern.exec(text)) !== null) {
+        if (match.index > last) nodes.push(text.slice(last, match.index))
+        const token = match[0]
+        if (token.startsWith('**')) {
+          nodes.push(h('strong', { key: `b-${match.index}` }, token.slice(2, -2)))
+        } else {
+          nodes.push(h('code', { key: `c-${match.index}`, className: 'swrm-md-inline-code' }, token.slice(1, -1)))
+        }
+        last = pattern.lastIndex
+      }
+      if (last < text.length) nodes.push(text.slice(last))
+      return nodes
+    }
+
+    function MarkdownView({ text }) {
+      const lines = String(text || '').replace(/\r\n/g, '\n').split('\n')
+      const blocks = []
+      let list = null
+      let index = 0
+      const flushList = () => {
+        if (!list) return
+        blocks.push(h(list.type, { key: `list-${index++}`, className: 'swrm-md-list' },
+          list.items.map((item, itemIndex) => h('li', { key: itemIndex }, inlineMarkdown(item)))))
+        list = null
+      }
+      let lineIndex = 0
+      while (lineIndex < lines.length) {
+        const raw = lines[lineIndex]
+        const line = raw.trim()
+        if (/^```/.test(line)) {
+          flushList()
+          const code = []
+          lineIndex += 1
+          while (lineIndex < lines.length && !/^```/.test(lines[lineIndex].trim())) {
+            code.push(lines[lineIndex])
+            lineIndex += 1
+          }
+          lineIndex += 1
+          blocks.push(h('pre', { key: `code-${index++}`, className: 'swrm-md-code' }, code.join('\n')))
+          continue
+        }
+        const heading = /^(#{1,4})\s+(.*)$/.exec(line)
+        if (heading) {
+          flushList()
+          blocks.push(h('div', {
+            key: `h-${index++}`,
+            className: `swrm-md-h is-h${Math.min(4, heading[1].length)}`,
+          }, inlineMarkdown(heading[2])))
+          lineIndex += 1
+          continue
+        }
+        const bullet = /^\s*[-*]\s+(.*)$/.exec(raw)
+        if (bullet) {
+          if (!list || list.type !== 'ul') {
+            flushList()
+            list = { type: 'ul', items: [] }
+          }
+          list.items.push(bullet[1])
+          lineIndex += 1
+          continue
+        }
+        const ordered = /^\s*\d+[.)]\s+(.*)$/.exec(raw)
+        if (ordered) {
+          if (!list || list.type !== 'ol') {
+            flushList()
+            list = { type: 'ol', items: [] }
+          }
+          list.items.push(ordered[1])
+          lineIndex += 1
+          continue
+        }
+        if (!line) {
+          flushList()
+          lineIndex += 1
+          continue
+        }
+        flushList()
+        const paragraph = []
+        while (lineIndex < lines.length) {
+          const candidate = lines[lineIndex]
+          const trimmed = candidate.trim()
+          if (!trimmed || /^(#{1,4})\s+/.test(trimmed) || /^```/.test(trimmed)
+            || /^\s*[-*]\s+/.test(candidate) || /^\s*\d+[.)]\s+/.test(candidate)) break
+          paragraph.push(trimmed)
+          lineIndex += 1
+        }
+        blocks.push(h('p', { key: `p-${index++}`, className: 'swrm-md-p' }, inlineMarkdown(paragraph.join(' '))))
+      }
+      flushList()
+      return h('div', { className: 'swrm-md' }, blocks)
+    }
+
     function SummaryCard({ t, run }) {
       const [copied, setCopied] = useState(false)
       const copy = async () => {
@@ -2280,7 +3219,7 @@ window.__ModuleLoader__.load({
             run.summaryFallback ? h('span', { className: 'swrm-badge is-warning' }, t('run.summaryFallback')) : null,
             h('button', { type: 'button', className: 'swrm-btn swrm-btn-small swrm-btn-secondary', onClick: copy }, copied ? t('copied') : t('copy')))),
         run.summaryError ? h('p', { className: 'swrm-note' }, t('run.summaryError', { error: run.summaryError })) : null,
-        h('div', { className: 'swrm-summary-body' }, run.summary || ''))
+        h('div', { className: 'swrm-summary-body' }, h(MarkdownView, { text: run.summary || '' })))
     }
 
     function VirtualTaskList({ t, run, tasks, now, selectedTaskId }) {
@@ -2355,6 +3294,7 @@ window.__ModuleLoader__.load({
       const select = () => store.selectTask(selected ? null : task.id)
       return h('div', {
         className: `swrm-task-row${selected ? ' is-selected' : ''}`,
+        'data-status': task.status,
         style: { top: `${top}px` },
         role: 'listitem',
         'aria-setsize': total,
@@ -3112,7 +4052,7 @@ window.__ModuleLoader__.load({
 
       .swrm-drawer {
         position: fixed; top: var(--dsh-frame-chrome-top, var(--dsh-frame-top-clearance, 0px)); right: 0; bottom: 0; z-index: 9500;
-        width: min(486px, 100vw);
+        width: min(560px, 100vw);
         display: flex; flex-direction: column; box-sizing: border-box;
         background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);
         border-left: 1px solid var(--dsw-alias-border-l1);
@@ -3131,11 +4071,20 @@ window.__ModuleLoader__.load({
       }
       .swrm-tabs { display: flex; align-items: stretch; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
       .swrm-tab {
-        height: 38px; padding: 0 12px; border: none; border-bottom: 2px solid transparent; background: transparent; color: var(--dsw-alias-label-secondary);
+        height: 38px; padding: 0 10px; border: none; border-bottom: 2px solid transparent; background: transparent; color: var(--dsw-alias-label-secondary);
         font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; outline: none;
       }
       .swrm-tab:hover { color: var(--dsw-alias-label-primary); }
       .swrm-tab.is-active { color: var(--dsw-alias-brand-primary); border-bottom-color: var(--dsw-alias-brand-primary); font-weight: 600; }
+      .swrm-tab { display: inline-flex; align-items: center; gap: 5px; }
+      .swrm-tab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dsw-alias-state-success-primary); animation: swrm-pulse 1.6s ease-in-out infinite; }
+      .swrm-tab-count {
+        min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 10px; font-weight: 650; font-variant-numeric: tabular-nums;
+        color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-2);
+      }
+      .swrm-tab.is-active .swrm-tab-count { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent); }
       .swrm-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px 28px; }
       .swrm-stack { display: flex; flex-direction: column; gap: 12px; }
       .swrm-empty { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 28px 14px; color: var(--dsw-alias-label-secondary); font-size: 13px; text-align: center; }
@@ -3200,7 +4149,24 @@ window.__ModuleLoader__.load({
       .swrm-progress-card .swrm-card-head { justify-content: flex-start; }
       .swrm-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-secondary); }
       .swrm-summary { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 32%, var(--dsw-alias-border-l1)); }
-      .swrm-summary-body { max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; line-height: 1.55; }
+      .swrm-summary-body { max-height: 420px; overflow: auto; font-size: 12.5px; line-height: 1.6; overflow-wrap: anywhere; }
+      .swrm-md { display: flex; flex-direction: column; gap: 7px; }
+      .swrm-md-h { font-weight: 650; line-height: 1.4; color: var(--dsw-alias-label-primary); }
+      .swrm-md-h.is-h1 { font-size: 16px; }
+      .swrm-md-h.is-h2 { font-size: 14px; margin-top: 3px; padding-bottom: 4px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+      .swrm-md-h.is-h3 { font-size: 13px; }
+      .swrm-md-h.is-h4 { font-size: 12.5px; color: var(--dsw-alias-label-secondary); }
+      .swrm-md-p { margin: 0; color: var(--dsw-alias-label-primary); }
+      .swrm-md-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; color: var(--dsw-alias-label-primary); }
+      .swrm-md-code {
+        margin: 0; padding: 9px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px;
+        background: var(--dsw-alias-bg-layer-1); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 11.8px; line-height: 1.55; white-space: pre-wrap; overflow: auto; max-height: 260px;
+      }
+      .swrm-md-inline-code {
+        padding: 1px 4px; border-radius: 4px; background: var(--dsw-alias-bg-layer-2);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px;
+      }
       .swrm-metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
       .swrm-metric-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 9px; min-width: 0; background: var(--dsw-alias-bg-base); }
       .swrm-metric-label { font-size: 11px; color: var(--dsw-alias-label-secondary); }
@@ -3342,7 +4308,11 @@ window.__ModuleLoader__.load({
       .swrm-guide { gap: 8px; }
       .swrm-guide-steps { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.55; color: var(--dsw-alias-label-secondary); display: flex; flex-direction: column; gap: 4px; }
       .swrm-guide-foot { margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-start; }
-      .swrm-drawer-warning { margin-top: 4px; font-size: 11px; line-height: 1.4; color: var(--dsw-alias-state-warn-primary); opacity: .95; }
+      .swrm-drawer-warning {
+        margin-top: 4px; max-width: 100%; font-size: 11px; line-height: 1.4;
+        color: var(--dsw-alias-state-warn-primary); opacity: .95;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
       .swrm-policy-controls { display: flex; align-items: flex-start; gap: 10px 16px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--dsw-alias-border-l1); }
       .swrm-policy-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
       .swrm-advanced { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; background: var(--dsw-alias-bg-base); }
@@ -3356,6 +4326,320 @@ window.__ModuleLoader__.load({
       .swrm-history-summary { display: flex; flex-direction: column; gap: 2px; }
       .swrm-stress-card { border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 35%, var(--dsw-alias-border-l1)); }
       .swrm-stress-chip { color: var(--dsw-alias-state-warn-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, transparent); }
+
+      /* ---- Mission control runtime ---- */
+      .swrm-mission {
+        position: relative; gap: 11px; padding: 16px; border-radius: 16px; overflow: hidden;
+        border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, var(--dsw-alias-border-l1));
+        background:
+          radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent) 0%, transparent 56%),
+          linear-gradient(150deg, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 66%, var(--dsw-alias-bg-base)), var(--dsw-alias-bg-base));
+        box-shadow: 0 10px 28px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
+      }
+      .swrm-mission.is-completed { border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 30%, var(--dsw-alias-border-l1)); }
+      .swrm-mission.is-failed, .swrm-mission.is-cancelled { border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 28%, var(--dsw-alias-border-l1)); }
+      .swrm-mission-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+      .swrm-mission-heading { min-width: 0; }
+      .swrm-mission-kicker {
+        font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+        color: var(--dsw-alias-brand-primary);
+      }
+      .swrm-mission-status { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+      .swrm-mission-stop { flex: none; }
+      .swrm-mission-task {
+        font-size: 15px; line-height: 1.45; font-weight: 650; letter-spacing: -.01em;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+      }
+      .swrm-mission-hint-row { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+      .swrm-mission-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-secondary); }
+      .swrm-mission-plan {
+        font-size: 11.5px; color: var(--dsw-alias-label-secondary);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .swrm-mission-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .swrm-mission-stat {
+        display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 9px;
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 72%, transparent);
+        border-radius: 10px; background: color-mix(in srgb, var(--dsw-alias-bg-base) 70%, transparent);
+      }
+      .swrm-mission-stat-label {
+        font-size: 10.5px; color: var(--dsw-alias-label-secondary);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .swrm-mission-stat-value {
+        font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .swrm-mission-progress-wrap { display: flex; flex-direction: column; gap: 4px; }
+      .swrm-mission-progress { height: 5px; }
+
+      .swrm-attention {
+        display: flex; flex-direction: column; gap: 8px; padding: 10px 11px; border-radius: 14px;
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 34%, var(--dsw-alias-border-l1));
+        background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 6%, var(--dsw-alias-bg-base));
+      }
+      .swrm-attention-head { display: flex; align-items: center; gap: 6px; }
+      .swrm-attention-dot {
+        width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 50%; font-size: 11px; font-weight: 700;
+        color: var(--dsw-alias-bg-base); background: var(--dsw-alias-state-warn-primary);
+      }
+      .swrm-attention-title { font-size: 12.5px; font-weight: 650; color: var(--dsw-alias-state-warn-primary); }
+      .swrm-attention-count {
+        margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+        display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+        font-size: 10px; font-weight: 650; color: var(--dsw-alias-state-warn-primary);
+        background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent);
+      }
+      .swrm-attention-list { display: flex; flex-direction: column; gap: 6px; }
+      .swrm-attention-item {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 9px;
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 72%, transparent); border-radius: 10px;
+        background: color-mix(in srgb, var(--dsw-alias-bg-base) 84%, transparent);
+      }
+      .swrm-attention-item.is-error { border-left: 2px solid var(--dsw-alias-state-error-primary); }
+      .swrm-attention-item.is-warning { border-left: 2px solid var(--dsw-alias-state-warn-primary); }
+      .swrm-attention-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+      .swrm-attention-item-title { font-size: 12px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+      .swrm-attention-text { font-size: 11.5px; line-height: 1.45; color: var(--dsw-alias-label-secondary); overflow-wrap: anywhere; }
+      .swrm-attention-actions { display: flex; align-items: center; gap: 5px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+      .swrm-attention-more { padding-left: 4px; font-size: 11px; color: var(--dsw-alias-label-secondary); }
+      .swrm-mini-btn.is-primary {
+        color: var(--dsw-alias-brand-primary);
+        border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 45%, transparent);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent);
+      }
+
+      .swrm-artifacts { display: flex; flex-direction: column; gap: 7px; }
+      .swrm-artifact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .swrm-artifact {
+        position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0;
+        padding: 10px 24px 11px 11px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 12px;
+        background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 34%, var(--dsw-alias-bg-base));
+        color: var(--dsw-alias-label-primary); font: inherit; text-align: left; cursor: pointer; outline: none;
+        transition: border-color .14s ease, background .14s ease, transform .14s ease;
+      }
+      .swrm-artifact:hover {
+        border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 46%, var(--dsw-alias-border-l1));
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, var(--dsw-alias-bg-base));
+        transform: translateY(-1px);
+      }
+      .swrm-artifact:focus-visible { box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); }
+      .swrm-artifact-kicker { font-size: 9.5px; font-weight: 700; letter-spacing: .1em; color: var(--dsw-alias-brand-primary); }
+      .swrm-artifact-title {
+        font-size: 12.5px; line-height: 1.35; font-weight: 650; overflow-wrap: anywhere;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .swrm-artifact-meta { font-size: 11px; line-height: 1.4; color: var(--dsw-alias-label-secondary); }
+      .swrm-artifact-arrow { position: absolute; top: 10px; right: 10px; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+
+      .swrm-live { gap: 8px; }
+      .swrm-live-title-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+      .swrm-live-pulse {
+        width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--dsw-alias-state-success-primary);
+        animation: swrm-ping 1.8s ease-out infinite;
+      }
+      @keyframes swrm-ping {
+        0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dsw-alias-state-success-primary) 55%, transparent); }
+        70% { box-shadow: 0 0 0 6px transparent; }
+        100% { box-shadow: 0 0 0 0 transparent; }
+      }
+      .swrm-live-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .swrm-live-card {
+        display: flex; flex-direction: column; align-items: stretch; gap: 5px; min-width: 0; padding: 10px 11px;
+        border: 1px solid var(--dsw-alias-border-l1); border-radius: 12px; background: var(--dsw-alias-bg-base);
+        color: var(--dsw-alias-label-primary); font: inherit; text-align: left; cursor: pointer; outline: none;
+        transition: border-color .14s ease, background .14s ease, box-shadow .14s ease;
+      }
+      .swrm-live-card:hover { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, var(--dsw-alias-border-l1)); }
+      .swrm-live-card.is-selected {
+        border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 62%, var(--dsw-alias-border-l1));
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, var(--dsw-alias-bg-base));
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 20%, transparent);
+      }
+      .swrm-live-card:focus-visible { box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); }
+      .swrm-live-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+      .swrm-live-state { display: inline-flex; align-items: center; gap: 5px; min-width: 0; font-size: 10.5px; font-weight: 600; color: var(--dsw-alias-label-secondary); }
+      .swrm-live-elapsed { flex: none; font-size: 10.5px; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); }
+      .swrm-live-name {
+        font-size: 12.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .swrm-live-stream {
+        min-height: 32px; font-size: 11.2px; line-height: 1.45; color: var(--dsw-alias-label-secondary);
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+      }
+      .swrm-live-foot {
+        display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto;
+        font-size: 10px; color: var(--dsw-alias-label-secondary); opacity: .9;
+      }
+      .swrm-live-empty {
+        display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 11px;
+        border: 1px dashed var(--dsw-alias-border-l2); background: color-mix(in srgb, var(--dsw-alias-bg-base) 65%, transparent);
+        color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.45;
+      }
+
+      .swrm-activity { gap: 8px; }
+      .swrm-event-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+      .swrm-event { position: relative; display: flex; gap: 8px; padding: 5px 0; }
+      .swrm-event-rail { position: relative; width: 9px; flex: none; display: flex; justify-content: center; padding-top: 5px; }
+      .swrm-event-rail::after { content: ''; position: absolute; top: 14px; bottom: -8px; width: 1px; background: var(--dsw-alias-border-l1); }
+      .swrm-event:last-child .swrm-event-rail::after { display: none; }
+      .swrm-event-dot {
+        position: relative; z-index: 1; width: 7px; height: 7px; border-radius: 50%;
+        background: var(--dsw-alias-label-secondary);
+        box-shadow: 0 0 0 2px var(--dsw-alias-bg-layer-1);
+      }
+      .swrm-event.is-success .swrm-event-dot { background: var(--dsw-alias-state-success-primary); }
+      .swrm-event.is-error .swrm-event-dot { background: var(--dsw-alias-state-error-primary); }
+      .swrm-event.is-warning .swrm-event-dot { background: var(--dsw-alias-state-warn-primary); }
+      .swrm-event.is-running .swrm-event-dot, .swrm-event.is-plan .swrm-event-dot { background: var(--dsw-alias-brand-primary); }
+      .swrm-event-body {
+        flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 0;
+        border: none; background: transparent; color: inherit; font: inherit; text-align: left;
+      }
+      .swrm-event-body.is-button { cursor: pointer; border-radius: 7px; }
+      .swrm-event-body.is-button:hover .swrm-event-title { color: var(--dsw-alias-brand-primary); }
+      .swrm-event-body.is-button:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 2px; }
+      .swrm-event-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .swrm-event-title { font-size: 12px; font-weight: 600; line-height: 1.4; }
+      .swrm-event-time { flex: none; font-size: 10px; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); }
+      .swrm-event-detail {
+        font-size: 11.5px; line-height: 1.45; color: var(--dsw-alias-label-secondary); overflow-wrap: anywhere;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .swrm-activity-toggle { align-self: flex-start; margin-top: 2px; }
+
+      .swrm-filter-bar { display: flex; align-items: center; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+      .swrm-filter-bar::-webkit-scrollbar { display: none; }
+      .swrm-filter-chip {
+        flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px;
+        border: 1px solid var(--dsw-alias-border-l1); border-radius: 999px; background: transparent;
+        color: var(--dsw-alias-label-secondary); font: inherit; font-size: 11.5px; cursor: pointer; outline: none; white-space: nowrap;
+      }
+      .swrm-filter-chip:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-border-l2); }
+      .swrm-filter-chip.is-active {
+        color: var(--dsw-alias-brand-primary); border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 50%, transparent);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent); font-weight: 600;
+      }
+      .swrm-filter-chip:focus-visible { box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); }
+      .swrm-filter-count { font-size: 10px; font-variant-numeric: tabular-nums; opacity: .8; }
+      .swrm-board-empty {
+        padding: 14px; border: 1px dashed var(--dsw-alias-border-l2); border-radius: 11px;
+        color: var(--dsw-alias-label-secondary); font-size: 12px; text-align: center;
+      }
+
+      .swrm-fold {
+        border: 1px solid var(--dsw-alias-border-l1); border-radius: 12px; overflow: hidden;
+        background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 28%, var(--dsw-alias-bg-base));
+      }
+      .swrm-fold-head {
+        width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 7px; padding: 10px 11px;
+        border: none; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 12px;
+        text-align: left; cursor: pointer; outline: none;
+      }
+      .swrm-fold-head:hover { background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); }
+      .swrm-fold-head:focus-visible { box-shadow: inset 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); }
+      .swrm-fold-chevron { flex: none; width: 10px; color: var(--dsw-alias-label-secondary); font-size: 11px; }
+      .swrm-fold-title { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .swrm-fold-meta { flex: none; font-size: 10.5px; color: var(--dsw-alias-label-secondary); }
+      .swrm-fold-summary { padding: 0 11px 10px 28px; font-size: 11px; line-height: 1.45; color: var(--dsw-alias-label-secondary); }
+      .swrm-fold.is-open .swrm-fold-summary { display: none; }
+      .swrm-fold.is-open .swrm-health .swrm-fold-summary { display: none; }
+      .swrm-fold-body {
+        display: flex; flex-direction: column; gap: 10px; padding: 10px 11px 12px;
+        border-top: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 62%, transparent);
+      }
+      .swrm-fold-body .swrm-card { padding: 0; border: none; background: transparent; box-shadow: none; }
+      .swrm-control-kv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 8px; border-top: 1px solid var(--dsw-alias-border-l1); }
+      .swrm-control-kv-grid .swrm-kv { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .swrm-control-kv-grid .swrm-kv-value { text-align: left; font-size: 11.5px; }
+
+      .swrm-output-hero {
+        gap: 10px; border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 24%, var(--dsw-alias-border-l1));
+        background: linear-gradient(150deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, var(--dsw-alias-bg-base)), var(--dsw-alias-bg-base));
+      }
+      .swrm-output-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .swrm-output-title { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: 18px; font-weight: 650; letter-spacing: -.01em; }
+      .swrm-output-task {
+        font-size: 13px; line-height: 1.45; font-weight: 600; overflow-wrap: anywhere;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .swrm-output-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .swrm-output-waiting { border-style: dashed; }
+      .swrm-output-reports { gap: 8px; }
+
+      .swrm-task-row { padding: 0 10px 0 12px; }
+      .swrm-task-row::before {
+        content: ''; position: absolute; left: 0; top: 13px; bottom: 13px; width: 3px;
+        border-radius: 0 2px 2px 0; background: transparent;
+      }
+      .swrm-task-row[data-status="running"]::before, .swrm-task-row[data-status="queued"]::before { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 65%, transparent); }
+      .swrm-task-row[data-status="validating"]::before, .swrm-task-row[data-status="sleeping"]::before { background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 70%, transparent); }
+      .swrm-task-row[data-status="completed"]::before { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 65%, transparent); }
+      .swrm-task-row[data-status="failed"]::before { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 70%, transparent); }
+
+      /* ---- Live run dock above the composer ---- */
+      .swrm-live-dock {
+        display: flex; align-items: stretch; gap: 6px; width: 100%; box-sizing: border-box; margin-bottom: 8px;
+        padding: 8px 9px 8px 10px; border-radius: 14px; font-size: 12.5px; line-height: 1.4;
+        color: var(--dsw-alias-label-primary);
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, var(--dsw-alias-border-l1));
+        background: linear-gradient(120deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, var(--dsw-alias-bg-layer-1)), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 50%, var(--dsw-alias-bg-layer-1)));
+        box-shadow: 0 6px 20px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
+      }
+      .swrm-live-dock.is-completed {
+        border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 30%, var(--dsw-alias-border-l1));
+        background: linear-gradient(120deg, color-mix(in srgb, var(--dsw-alias-state-success-primary) 8%, var(--dsw-alias-bg-layer-1)), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 50%, var(--dsw-alias-bg-layer-1)));
+      }
+      .swrm-live-dock.is-failed, .swrm-live-dock.is-cancelled {
+        border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 28%, var(--dsw-alias-border-l1));
+      }
+      .swrm-live-dock-main {
+        flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 0; border: none;
+        border-radius: 9px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none;
+      }
+      .swrm-live-dock-main:focus-visible { box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); }
+      .swrm-live-dock-icon {
+        width: 26px; height: 26px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 50%; color: var(--dsw-alias-brand-primary);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
+      }
+      .swrm-live-dock.is-completed .swrm-live-dock-icon { color: var(--dsw-alias-state-success-primary); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 14%, transparent); }
+      .swrm-live-dock-icon .swrm-spinner { width: 14px; height: 14px; }
+      .swrm-live-dock-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+      .swrm-live-dock-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+      .swrm-live-dock-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--dsw-alias-brand-primary); }
+      .swrm-live-dock-phase { font-size: 12px; font-weight: 650; }
+      .swrm-live-dock-tier { font-size: 10px; padding: 1px 6px; }
+      .swrm-live-dock-attention {
+        padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;
+        color: var(--dsw-alias-state-warn-primary);
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent);
+        background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 9%, transparent);
+      }
+      .swrm-live-dock-sub { font-size: 11.5px; color: var(--dsw-alias-label-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .swrm-live-dock-bar { display: block; height: 3px; margin-top: 2px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--dsw-alias-border-l1) 75%, transparent); }
+      .swrm-live-dock-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--dsw-alias-brand-primary); transition: width .2s ease; }
+      .swrm-live-dock.is-completed .swrm-live-dock-bar > span { background: var(--dsw-alias-state-success-primary); }
+      .swrm-live-dock-time { flex: none; align-self: center; font-size: 10.5px; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); }
+      .swrm-live-dock-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+      .swrm-live-dock-actions .swrm-btn { height: 26px; padding: 0 8px; font-size: 11px; }
+      .swrm-live-dock-close { width: 24px; height: 24px; }
+
+      @media (max-width: 640px) {
+        .swrm-mission-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .swrm-live-grid { grid-template-columns: 1fr; }
+        .swrm-artifact-grid { grid-template-columns: 1fr; }
+        .swrm-control-kv-grid { grid-template-columns: 1fr; }
+        .swrm-drawer { width: 100vw; }
+        .swrm-live-dock { flex-wrap: wrap; }
+        .swrm-live-dock-time { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .swrm-live-pulse, .swrm-tab-dot, .swrm-trigger-dot { animation: none; }
+        .swrm-artifact, .swrm-live-card, .swrm-progress > span, .swrm-live-dock-bar > span { transition: none; }
+      }
       @media (max-width: 560px) {
         .swrm-tier-grid { grid-template-columns: 1fr; }
         .swrm-advanced-grid { grid-template-columns: 1fr; }
@@ -3417,6 +4701,12 @@ window.__ModuleLoader__.load({
           order: 25,
           locale: NS,
         }, SwarmButton))
+        ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
+          name: 'conversation.input.dock',
+          id: 'swarm-it.live',
+          order: 12,
+          locale: NS,
+        }, LiveRunDock))
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay',
           id: 'swarm-it.overlay',

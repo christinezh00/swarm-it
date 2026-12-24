@@ -16,7 +16,9 @@ let code = fs.readFileSync(sourceFile, 'utf8')
 const exposeNames = [
   'ConfirmModal', 'StressTestCard', 'StatusCard', 'MetricsCard', 'AlertList', 'SummaryCard',
   'VirtualTaskList', 'TaskRow', 'TaskDetail', 'ValidationView', 'PlanTab', 'PlanEditor',
-  'HistoryTab', 'PrefsTab', 'Drawer', 'RunTab', 'Overlay', 'SwarmButton',
+  'HistoryTab', 'PrefsTab', 'OutputTab', 'Drawer', 'RunTab', 'Overlay', 'SwarmButton',
+  'RunControls', 'AttentionStrip', 'ArtifactsRail', 'LiveAgents', 'ActivityStream',
+  'HealthFold', 'RunDockView', 'buildActivity', 'LiveRunDock',
 ]
 const needle = /    return \{\n      inject: \[[^\]]*\],/
 if (!needle.test(code)) throw new Error('client return marker not found')
@@ -183,7 +185,7 @@ const subtasks = tasks.map((task) => ({
   estimatedTokens: task.estimatedTokens, dependsOn: task.dependsOn,
 }))
 const scores = (cost, parallel, risk) => ({
-  cost, parallel, risk, total: cost * 0.4 + parallel * 0.35 + risk * 0.25, degraded: false,
+  cost, parallel, risk, total: cost * 0.30 + parallel * 0.40 + risk * 0.30, degraded: false,
 })
 const candidates = [
   {
@@ -240,6 +242,7 @@ const run = {
   taskChars: 200,
   createdAt: Date.now() - 20000,
   startedAt: Date.now() - 20000,
+  evalFinishedAt: Date.now() - 15000,
   finishedAt: null,
   evaluating: false,
   degradedEvaluation: false,
@@ -292,10 +295,10 @@ const snapshot = {
   nativeSubagentLimit: 8,
   limits: { maxTaskChars: 100000, maxSubtasks: 128, historyLimit: 20, defaultXqcValidator: true },
   tiers: [
-    { id: 'eco', cap: 8, streamEnabled: false, validatorAllowed: false, initialTarget: 2, metricsIntervalMs: 1500 },
-    { id: 'balance', cap: 16, streamEnabled: false, validatorAllowed: false, initialTarget: 4, metricsIntervalMs: 1000 },
-    { id: 'turbo', cap: 24, streamEnabled: true, validatorAllowed: false, initialTarget: 6, metricsIntervalMs: 750 },
-    { id: 'xqc', cap: 64, streamEnabled: true, validatorAllowed: true, initialTarget: 8, metricsIntervalMs: 250 },
+    { id: 'eco', cap: 8, streamEnabled: false, validatorAllowed: false, initialTarget: 4, initialCeiling: 8, planTarget: 4, metricsIntervalMs: 1500 },
+    { id: 'balance', cap: 16, streamEnabled: false, validatorAllowed: false, initialTarget: 8, initialCeiling: 16, planTarget: 8, metricsIntervalMs: 1000 },
+    { id: 'turbo', cap: 24, streamEnabled: true, validatorAllowed: false, initialTarget: 12, initialCeiling: 24, planTarget: 12, metricsIntervalMs: 750 },
+    { id: 'xqc', cap: 64, streamEnabled: true, validatorAllowed: true, initialTarget: 16, initialCeiling: 32, planTarget: 32, metricsIntervalMs: 250 },
   ],
   pending: {
     id: 'pending-1',
@@ -338,6 +341,19 @@ const ui = {
   detailError: null,
 }
 const caps = { eco: 8, balance: 16, turbo: 24, xqc: 64 }
+const activityEvents = components.buildActivity(t, run)
+const taskById = new Map(tasks.map((task) => [task.id, task]))
+const runningSnapshot = {
+  ...snapshot,
+  state: {
+    ...run,
+    summary: null,
+    status: 'running',
+    finishedAt: null,
+    summaryAt: null,
+    counts: { ...counts, completed: 1, failed: 0, settled: 1 },
+  },
+}
 
 const checks = [
   ['ConfirmModal', { t, snapshot, pending: snapshot.pending, prefs: { preferredTier: 'balance' } }],
@@ -349,6 +365,12 @@ const checks = [
   }],
   ['StressTestCard', { t, nativeLimit: 64, disabled: false }],
   ['StatusCard', { t, snapshot, run }],
+  ['RunControls', { t, run, open: true, onToggle() {} }],
+  ['HealthFold', { t, run, open: true, onToggle() {} }],
+  ['AttentionStrip', { t, run, taskById, onSelect() {} }],
+  ['ArtifactsRail', { t, run, onOpenPlan() {}, onOpenOutput() {} }],
+  ['LiveAgents', { t, run, tasks, now: Date.now(), ui, onSelect() {}, onShowAll() {} }],
+  ['ActivityStream', { t, run, events: activityEvents, expanded: false, onToggle() {}, onSelect() {} }],
   ['MetricsCard', { t, run }],
   ['AlertList', { t, alerts: run.alerts }],
   ['SummaryCard', { t, run }],
@@ -363,7 +385,26 @@ const checks = [
   ['PlanEditor', { t, editing: true, initial: { title: '标题', description: '说明', dependsOn: ['balanced-1'], estimatedTokens: 300 }, onSubmit: async () => true, onCancel: () => {} }],
   ['HistoryTab', { t, snapshot }],
   ['PrefsTab', { t, snapshot }],
+  ['OutputTab', { t, snapshot, ui }],
+  ['OutputTab', { t, snapshot: runningSnapshot, ui: { ...ui, selectedTaskId: 'balanced-1', detail: null } }],
+  ['RunDockView', {
+    t, snapshot, now: Date.now(), dismissedRunId: null, onOpen() {}, onDismiss() {},
+  }],
+  ['RunDockView', {
+    t,
+    snapshot: {
+      ...snapshot,
+      active: false,
+      state: { ...run, status: 'completed', summary: '已完成', finishedAt: Date.now(), counts: { ...counts, queued: 0, running: 0, sleeping: 0, completed: 3, failed: 2, settled: 5 } },
+    },
+    now: Date.now(),
+    dismissedRunId: null,
+    onOpen() {},
+    onDismiss() {},
+  }],
+  ['LiveRunDock', { session: { id: 'session-1' }, t }],
   ['Drawer', { t, state: { tab: 'run', connection: 'open', snapshot, ...ui }, snapshot }],
+  ['Drawer', { t, state: { tab: 'output', connection: 'open', snapshot, ...ui }, snapshot }],
   ['RunTab', { t, snapshot, ui }],
   ['RunTab', { t, snapshot: { ...snapshot, state: null, active: false, hasState: false, pending: null }, ui: { ...ui, selectedTaskId: null, detail: null } }],
 ]

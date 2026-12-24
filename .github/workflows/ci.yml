@@ -22,7 +22,8 @@ jobs:
 
       - name: Host integration smoke tests
         run: |
-          for mode in basic retry budget budget-late validator-fail actions circuit half-open emergency prepare stressTest; do
+          node scripts/test-allocation.mjs
+          for mode in basic retry budget budget-late validator-fail actions circuit half-open emergency prepare stressTest background; do
             echo "::group::test-host $mode"
             node scripts/test-host.mjs . "$mode"
             echo "::endgroup::"

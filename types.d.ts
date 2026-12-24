@@ -234,6 +234,7 @@ export interface RunSnapshot {
   taskChars: number
   createdAt: number
   startedAt: number | null
+  evalFinishedAt: number | null
   finishedAt: number | null
   evaluating: boolean
   degradedEvaluation: boolean
@@ -336,6 +337,8 @@ export interface TierInfo {
   streamEnabled: boolean
   validatorAllowed: boolean
   initialTarget: number
+  initialCeiling: number
+  planTarget: number
   metricsIntervalMs: number
 }
 
@@ -373,6 +376,7 @@ export interface TaskInput {
 export type SwarmAction =
   | { action: 'setAutoSuggest'; enabled: boolean }
   | { action: 'setDebug'; enabled: boolean }
+  /** Observer detach only (old clients send this on a conversation switch). Never stops or clears a run. */
   | { action: 'leave'; sessionId: string }
   | {
     action: 'confirm'

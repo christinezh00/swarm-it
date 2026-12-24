@@ -13,7 +13,7 @@ const root = path.resolve(process.argv[2] || '.')
 const plugin = await import(pathToFileURL(path.join(root, 'index.js')).href)
 const mode = process.argv[3] || 'basic'
 const retryScenario = mode === 'retry' || mode === 'circuit'
-const workerDelayMs = mode === 'actions' ? 700 : mode === 'emergency' ? 1200 : 10
+const workerDelayMs = mode === 'actions' ? 700 : mode === 'emergency' ? 1200 : mode === 'background' ? 350 : 10
 const logLines = []
 const eventListeners = new Map()
 const routes = new Map()
@@ -61,12 +61,15 @@ function evaluationJson() {
       dependsOn: kind === 'conservative' && index > 0 ? [index - 1] : [],
     })),
   })
-  // The half-open scenario needs more tasks than the initial concurrency so
-  // queued work remains while early workers fail and later ones stay in flight.
-  const balanced = mode === 'half-open' ? plan('balanced', 6) : plan('balanced', 4)
+  // The half-open scenario needs more tasks than the native capacity so queued
+  // work remains while early workers fail and later ones stay in flight.
+  // The mock advertises native capacity 6 for this mode; both wide candidates
+  // use 8 tasks so the selected plan leaves two tasks queued.
+  const balanced = mode === 'half-open' ? plan('balanced', 8) : plan('balanced', 4)
   if (mode === 'half-open') balanced.recommendedConcurrency = 4
+  const fine = mode === 'half-open' ? plan('fine', 8) : plan('fine', 6)
   return JSON.stringify({
-    plans: [plan('conservative', 2), balanced, plan('fine', 6)],
+    plans: [plan('conservative', 2), balanced, fine],
   })
 }
 
@@ -149,6 +152,7 @@ function fakeRes() {
     destroyed: false,
     status: 0,
     headers: null,
+    closeHandlers: [],
     writeHead(status, headers) {
       this.status = status
       this.headers = headers
@@ -162,8 +166,17 @@ function fakeRes() {
       if (chunk !== undefined) this.chunks.push(String(chunk))
       this.writableEnded = true
     },
-    on() {},
-    once() {},
+    on(event, handler) {
+      if (event === 'close') this.closeHandlers.push(handler)
+      return this
+    },
+    once(event, handler) {
+      return this.on(event, handler)
+    },
+    emitClose() {
+      this.writableEnded = true
+      for (const handler of [...this.closeHandlers]) handler()
+    },
   }
 }
 
@@ -185,8 +198,17 @@ function fakeSseReq(sessionId) {
   return {
     method: 'GET',
     url: `/swarm-it/stream?sessionId=${encodeURIComponent(sessionId)}`,
-    on() {},
-    once() {},
+    closeHandlers: [],
+    on(event, handler) {
+      if (event === 'close' || event === 'aborted') this.closeHandlers.push(handler)
+      return this
+    },
+    once(event, handler) {
+      return this.on(event, handler)
+    },
+    emitClose() {
+      for (const handler of [...this.closeHandlers]) handler()
+    },
     setEncoding() {},
   }
 }
@@ -267,7 +289,10 @@ const ctx = {
     get: (id) => (id === 'main' ? rootAgent : undefined),
   },
   subagents: {
-    capacityOf: () => ({ running: mode === 'stressTest' ? mockActive : 0, limit: 64 }),
+    capacityOf: () => ({
+      running: mode === 'stressTest' ? mockActive : 0,
+      limit: mode === 'half-open' ? 6 : 64,
+    }),
     resolveMaxDepth: () => 1,
     getProvider: (name) => (name === 'spawn' ? { name } : undefined),
     startActivation(spec) {
@@ -398,8 +423,9 @@ if (mode !== 'prepare' && mode !== 'stressTest') {
 }
 
 // 2. Open SSE and confirm via the real HTTP action route.
+const sseReq = fakeSseReq('main')
 const sseRes = fakeRes()
-await routes.get('/swarm-it/stream').handler(fakeSseReq('main'), sseRes)
+await routes.get('/swarm-it/stream').handler(sseReq, sseRes)
 if (mode === 'stressTest') {
   const started = await invokeAction({ action: 'stressTest', sessionId: 'main' })
   assert.equal(started.status, 200, JSON.stringify(started.body))
@@ -459,7 +485,60 @@ const confirm = await invokeAction({
   budgetLimit: mode === 'budget' ? 100 : mode === 'budget-late' ? 145 : undefined,
 })
 assert.equal(confirm.status, 200, JSON.stringify(confirm.body))
-assert.equal(confirm.body.ok, true)
+  assert.equal(confirm.body.ok, true)
+}
+
+let stateRes = sseRes
+if (mode === 'background') {
+  // A conversation switch only detaches the browser: the run must keep going
+  // in the background and its state/history must stay on this conversation.
+  const running = await waitFor(() => {
+    const state = latestState(sseRes)?.state
+    return state?.status === 'running' && state.tasks.length > 0 && state.activeWorkers > 0 ? state : null
+  }, 3000, 'running state before switching away')
+  const swarmId = running.id
+
+  const leaveDuringRun = await invokeAction({ action: 'leave', sessionId: 'main' })
+  assert.equal(leaveDuringRun.status, 200, JSON.stringify(leaveDuringRun.body))
+  assert.equal(leaveDuringRun.body.ok, true)
+  assert.equal(leaveDuringRun.body.value.background, true)
+  assert.equal(leaveDuringRun.body.value.cleared, false)
+  const stillRunning = latestState(sseRes)
+  assert.equal(stillRunning.state.id, swarmId)
+  assert.equal(stillRunning.state.status, 'running')
+
+  // Simulate the browser closing the old conversation's SSE subscription.
+  sseReq.emitClose()
+  sseRes.emitClose()
+  const backgroundDone = await waitFor(async () => {
+    const progress = await tools.get('swarm_it_status').execute({ action: 'progress' }, { agent: rootAgent })
+    return !progress.active && progress.status === 'completed'
+      && progress.counts.total > 0 && progress.counts.completed === progress.counts.total
+      ? progress : null
+  }, 20000, 'background run completion without an SSE listener')
+  assert.equal(backgroundDone.status, 'completed')
+
+  // Coming back to the conversation reattaches from a fresh snapshot.
+  const sseRes2 = fakeRes()
+  await routes.get('/swarm-it/stream').handler(fakeSseReq('main'), sseRes2)
+  const reattached = await waitFor(() => {
+    const snap = latestState(sseRes2)
+    return snap?.state?.status === 'completed' ? snap : null
+  }, 2000, 'reattached snapshot')
+  assert.equal(reattached.state.id, swarmId)
+  assert.equal(reattached.active, false)
+  assert.equal(reattached.history.length, 1)
+  assert.equal(reattached.history[0].id, swarmId)
+  assert.match(reattached.state.summary, /Final summary/)
+  stateRes = sseRes2
+
+  // Real root-Agent disposal is terminal for a live run but keeps history.
+  for (const listener of eventListeners.get('agent/disposed') || []) listener({ agent: rootAgent })
+  const afterDisposeRes = fakeRes()
+  await routes.get('/swarm-it/stream').handler(fakeSseReq('main'), afterDisposeRes)
+  const afterDispose = latestState(afterDisposeRes)
+  assert.equal(afterDispose.state.id, swarmId)
+  assert.equal(afterDispose.history.length, 1)
 }
 
 if (mode === 'actions') {
@@ -533,7 +612,7 @@ if (mode === 'emergency') {
 }
 
 const finalState = await waitFor(() => {
-  const state = latestState(sseRes)?.state
+  const state = latestState(stateRes)?.state
   return state && ['completed', 'failed', 'cancelled'].includes(state.status) ? state : null
 }, 15000, 'final swarm state')
 
@@ -543,7 +622,7 @@ if (mode === 'emergency') {
   assert.equal(finalState.summary, null)
   assert.equal(finalState.tasks.every((task) => task.status === 'failed' && task.canceled), true)
   const emergencySnapshot = await waitFor(() => {
-    const snapshot = latestState(sseRes)
+    const snapshot = latestState(stateRes)
     return snapshot?.history?.length === 1 ? snapshot : null
   }, 2000, 'emergency history')
   assert.equal(emergencySnapshot.history[0].status, 'cancelled')
@@ -598,16 +677,18 @@ if (mode === 'budget') {
   assert.ok(finalState.tokens.worker.total > 0)
   assert.ok(finalState.alerts.some((alert) => alert.code === 'budget-halted'))
 } else if (mode === 'half-open') {
-  // Two fast auth failures open the breaker while two slow workers and two
-  // queued tasks remain. The slow workers finish after cooldown has moved the
-  // breaker to half-open; the queued remainder must then run to completion.
-  assert.equal(finalState.counts.total, 6)
-  assert.equal(finalState.counts.completed, 4)
+  // Two fast auth failures open the breaker while four workers are in flight
+  // and two tasks remain queued. The slow workers finish after cooldown has
+  // moved the breaker to half-open; the queued remainder must then run through
+  // the single probe and close the breaker.
+  assert.equal(finalState.counts.total, 8)
+  assert.equal(finalState.counts.completed, 6)
   assert.equal(finalState.counts.failed, 2)
-  assert.equal(validationRuns, 4)
+  assert.equal(finalState.initialConcurrency, 6)
+  assert.equal(validationRuns, 6)
   assert.equal(summaryRuns, 1)
   assert.match(finalState.summary, /Final summary/)
-  assert.equal(workersStarted.length, 6)
+  assert.equal(workersStarted.length, 8)
 } else if (mode === 'stressTest') {
   // Synthetic stress plan: 72 independent micro-tasks, 64 initial concurrency,
   // real scheduler + native subagent API shape. No evaluation LLM call and no
@@ -633,13 +714,13 @@ if (mode === 'budget') {
   assert.ok(finalState.alerts.some((alert) => alert.code === 'stress-test'))
 } else if (mode === 'validator-fail') {
   assert.equal(finalState.validatorBroken, true)
-  assert.equal(finalState.counts.completed, 4)
+  assert.equal(finalState.counts.completed, 6)
   assert.equal(finalState.counts.failed, 0, JSON.stringify(finalState.tasks.map((task) => [task.title, task.error])))
   assert.ok(finalState.alerts.some((alert) => alert.code === 'validator-auto-disabled'))
   assert.ok(validationRuns >= 1)
   assert.match(finalState.summary, /Final summary/)
   assert.equal(summaryRuns, 1)
-  assert.ok(finalState.counts.completed === 4 && finalState.tasks.every((task) => task.status === 'completed'))
+  assert.ok(finalState.counts.completed === 6 && finalState.tasks.every((task) => task.status === 'completed'))
 } else if (mode === 'actions') {
   assert.equal(finalState.mode, 'eco')
   assert.equal(finalState.counts.failed, 0, JSON.stringify(finalState.tasks.map((task) => [task.title, task.error])))
@@ -660,8 +741,13 @@ if (mode === 'budget') {
   assert.equal(summaryRuns, 1)
 }
 assert.ok(finalState.peakActive >= (mode === 'budget' ? 0 : 1))
+if (mode === 'retry') {
+  // One transient 429 must not shrink the target for the rest of the 60s
+  // error window; only memory/event-loop pressure or the breaker may shrink.
+  assert.equal(finalState.targetConcurrency, 6)
+}
 
-const snapshot = latestState(sseRes)
+const snapshot = latestState(stateRes)
 assert.equal(snapshot.hasState, true)
 assert.equal(snapshot.active, false)
 assert.equal(snapshot.history.length, 1)
@@ -702,14 +788,20 @@ if (progress.completedTasks.length > 0) {
 const debounced = await tools.get('swarm_it_status').execute({ action: 'progress' }, { agent: rootAgent })
 assert.equal(debounced.debounced, true)
 
-// 4. Session-isolation leave clears pending/history/state.
+// 4. `leave` is only an observer detach: it must never clear state or history.
 const leave = await invokeAction({ action: 'leave', sessionId: 'main' })
-assert.equal(leave.status, 200)
-await waitFor(() => latestState(sseRes)?.hasState === false, 2000, 'cleared session state')
-const cleared = latestState(sseRes)
-assert.equal(cleared.active, false)
-assert.equal(cleared.history.length, 0)
-assert.equal(cleared.state, null)
+assert.equal(leave.status, 200, JSON.stringify(leave.body))
+assert.equal(leave.body.ok, true)
+assert.equal(leave.body.value.background, true)
+assert.equal(leave.body.value.cleared, false)
+const afterLeaveRes = fakeRes()
+await routes.get('/swarm-it/stream').handler(fakeSseReq('main'), afterLeaveRes)
+const afterLeave = latestState(afterLeaveRes)
+assert.equal(afterLeave.hasState, true)
+assert.equal(afterLeave.active, false)
+assert.equal(afterLeave.state.id, finalState.id)
+assert.equal(afterLeave.state.status, 'completed')
+assert.equal(afterLeave.history.length, 1)
 
 // 5. Shutdown: all plugin effects must dispose without throwing.
 for (const dispose of disposers) {

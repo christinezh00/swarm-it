@@ -10,6 +10,7 @@ const required = [
   'index.js', 'client.js', 'cordis.patch.yml', 'types.d.ts', 'README.md',
   'docs/DETAIL.md', 'icon.svg', 'locale/zh.json', 'locale/en.json',
   'lib/run.js', 'lib/manager.js', 'lib/http.js', 'lib/agent-surface.js',
+  'lib/allocation.js', 'scripts/test-allocation.mjs',
 ]
 const missing = required.filter((file) => !fs.existsSync(path.join(root, file)))
 const checks = {
